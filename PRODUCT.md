@@ -13,7 +13,11 @@ Two audiences, served equally:
 - Staf operasional perusahaan ekspedisi: mencatat dan memantau pengiriman, armada, cabang, faktur, dan asuransi dalam kerja harian.
 - Dosen dan penguji mata kuliah Basis Data: menilai aplikasi saat presentasi (luring 11 Desember 2026, daring 18 Desember 2026), membuka halaman dan memeriksa bahwa data benar-benar berasal dari MySQL dan MongoDB.
 
-Versi 2 akan menambah peran pelanggan (portal pelanggan); belum ada di aplikasi saat ini.
+Sejak versi 2 aplikasi memakai login (email + password) dengan tiga peran, masing-masing dengan menu sendiri:
+
+- Perusahaan (admin): peta cabang, pengiriman, armada, hierarki cabang, laporan, dan persetujuan cuti pengemudi.
+- Pengemudi: tugas dan muatan truknya, rute dengan pencatatan tiba di titik transit, pembaruan status kiriman di truknya, lisensi, dan pengajuan cuti. Dipakai di ponsel saat bertugas.
+- Pelanggan: pengiriman miliknya dengan pelacakan rute, pemesanan pengiriman baru, dan faktur.
 
 ## Product Purpose
 

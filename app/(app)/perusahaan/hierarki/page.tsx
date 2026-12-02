@@ -9,7 +9,7 @@ import PohonCabang, { type Simpul } from "@/components/PohonCabang";
 
 const KEDALAMAN: [string, string | null][] = [["Semua tingkat", null], ["Bawahan langsung", "0"], ["Sampai dua tingkat", "1"]];
 
-async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["searchParams"] }) {
+async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/hierarki">["searchParams"] }) {
     await connection(); // driver MongoDB memakai waktu saat ini, jadi wajib dirender per request
     const { depth } = await searchParams;
     const d = typeof depth === "string" ? Math.min(Math.max(Number(depth) || 0, 0), 5) : null;
@@ -47,7 +47,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["sea
         <>
             <nav aria-label="Tingkat yang ditampilkan" className="flex flex-wrap gap-2">
                 {KEDALAMAN.map(([label, v]) => (
-                    <Link key={label} href={v === null ? "/hierarki" : `/hierarki?depth=${v}`} aria-current={String(d) === String(v) ? "page" : undefined}
+                    <Link key={label} href={v === null ? "/perusahaan/hierarki" : `/perusahaan/hierarki?depth=${v}`} aria-current={String(d) === String(v) ? "page" : undefined}
                         className={`flex min-h-9 items-center rounded-md border px-3 text-sm ${String(d) === String(v) ? "border-aksen bg-aksen-muda font-medium text-aksen-tua" : "border-line bg-surface hover:border-line-strong"}`}>
                         {label}
                     </Link>
@@ -61,7 +61,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["sea
     );
 }
 
-export default function Hierarki(props: PageProps<"/hierarki">) {
+export default function Hierarki(props: PageProps<"/perusahaan/hierarki">) {
     return (
         <>
             <Kepala judul="Hierarki cabang">

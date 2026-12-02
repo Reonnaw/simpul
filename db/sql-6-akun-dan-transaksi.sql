@@ -2,20 +2,26 @@
 -- Jalankan SETELAH sql-4-tambahan-app.sql. Semua perintah di sini hanya menambah, tidak mengubah data lama.
 USE simlog_db;
 
--- CHECK chk_akun_peran memakai id_pelanggan, jadi FK-nya harus RESTRICT:
+-- Tiga peran: perusahaan (admin), pelanggan (terhubung ke PELANGGAN), pengemudi (terhubung ke PENGEMUDI).
+-- CHECK chk_akun_peran memakai id_pelanggan dan id_pengemudi, jadi kedua FK-nya harus RESTRICT:
 -- MySQL menolak CHECK pada kolom FK yang memakai aksi CASCADE atau SET NULL.
 CREATE TABLE AKUN_PENGGUNA (
     id_akun        INT AUTO_INCREMENT PRIMARY KEY,
     email          VARCHAR(100) NOT NULL UNIQUE,
     password_hash  CHAR(60)     NOT NULL,
-    peran          VARCHAR(10)  NOT NULL CHECK (peran IN ('perusahaan','pelanggan')),
+    peran          VARCHAR(10)  NOT NULL CHECK (peran IN ('perusahaan','pelanggan','pengemudi')),
     id_pelanggan   CHAR(6),
+    id_pengemudi   CHAR(6),
     aktif          BOOLEAN      NOT NULL DEFAULT FALSE,
     dibuat_pada    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     login_terakhir DATETIME,
     CONSTRAINT fk_akun_pelanggan FOREIGN KEY (id_pelanggan)
         REFERENCES PELANGGAN(id_pelanggan) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT chk_akun_peran CHECK ((peran = 'pelanggan') = (id_pelanggan IS NOT NULL))
+    CONSTRAINT fk_akun_pengemudi FOREIGN KEY (id_pengemudi)
+        REFERENCES PENGEMUDI(id_pengemudi) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT uq_akun_pengemudi UNIQUE (id_pengemudi),
+    CONSTRAINT chk_akun_peran CHECK ((peran = 'pelanggan') = (id_pelanggan IS NOT NULL)
+                                 AND (peran = 'pengemudi') = (id_pengemudi IS NOT NULL))
 );
 
 -- Pengganti MAX + 1: baris awalan dikunci dengan SELECT ... FOR UPDATE di dalam transaksi INSERT,

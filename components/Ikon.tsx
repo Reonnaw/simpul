@@ -21,6 +21,14 @@ const JALUR = {
     hapus: "M5 7h14M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3",
     tambah: "M12 5v14M5 12h14",
     muat: "M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4",
+    kalender: "M4 6h16v14H4zM4 10h16M8 3v4m8-4v4",
+    lisensi: "M3 6h18v12H3zM7 10h4M7 14h6m4-4h.01",
+    faktur: "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6m-6 4h3",
+    keluar: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+    pin: "M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    centang: "m5 12 5 5 9-10",
+    jam: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+    gembok: "M6 11h12v10H6zM8 11V8a4 4 0 1 1 8 0v3",
 } as const;
 
 export type NamaIkon = keyof typeof JALUR;

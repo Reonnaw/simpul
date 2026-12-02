@@ -1,7 +1,9 @@
 "use server";
 import { runPipeline } from "@/lib/db/mongo";
+import { wajib } from "@/lib/auth/sesi";
 
 export async function cariTerdekat(lng: number, lat: number, radiusKm: number) {
+    await wajib("perusahaan");
     const valid = [lng, lat, radiusKm].every(Number.isFinite) && Math.abs(lng) <= 180 && Math.abs(lat) <= 90
         && radiusKm > 0 && radiusKm <= 2000;
     if (!valid) return { query: [], rows: [], error: "Input tidak valid" };

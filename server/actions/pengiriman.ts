@@ -4,6 +4,8 @@ import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/prom
 import { pool } from "@/lib/db/mysql";
 import { getDb } from "@/lib/db/mongo";
 import { BAHAYA, KATEGORI, LAYANAN, PRIORITAS, STATUS } from "@/lib/opsi";
+import { bacaSesi, wajib } from "@/lib/auth/sesi";
+import type { Sesi } from "@/lib/auth/token";
 
 // dokumen Mongo di proyek ini memakai _id berupa kode teks (KRM001), bukan ObjectId
 type Dok = { _id: string; [kolom: string]: unknown };
@@ -39,18 +41,23 @@ async function idBerikut(conn: PoolConnection, tabel: string, kolom: string, awa
     return awalan + String(Math.max(0, ...angkaId) + 1).padStart(3, "0");
 }
 
-async function catat(aksi: string, detail: object) {
-    await (await getDb()).collection("LOG_AKTIVITAS").insertOne({ aksi, detail, waktu: new Date(), dibaca: false });
+async function catat(sesi: Sesi, aksi: string, detail: object) {
+    await (await getDb()).collection("LOG_AKTIVITAS").insertOne({
+        aksi, detail, aktor: { id_akun: sesi.id, peran: sesi.peran }, waktu: new Date(), dibaca: false });
 }
 
-const kembali = (pesan: string) => redirect(`/transaksi?msg=${encodeURIComponent(pesan)}`);
+const kembali = (ke: string, pesan: string) => redirect(`${ke}?msg=${encodeURIComponent(pesan)}`);
 
+// dipakai admin (memilih pelanggan) dan pelanggan (selalu atas namanya sendiri)
 export async function tambahPengiriman(form: FormData) {
+    const sesi = await bacaSesi();
+    if (!sesi || sesi.peran === "pengemudi") redirect("/masuk");
+    const ke = sesi.peran === "pelanggan" ? "/pelanggan" : "/perusahaan/pengiriman";
     let pesan = "";
     let committed = false;
     const conn = await pool.getConnection();
     try {
-        const pelanggan = kode(form, "id_pelanggan", "PLG");
+        const pelanggan = sesi.peran === "pelanggan" ? sesi.pelanggan! : kode(form, "id_pelanggan", "PLG");
         const asal = kode(form, "id_cabang_asal", "CBG");
         const tujuan = kode(form, "id_cabang_tujuan", "CBG");
         if (asal === tujuan) throw new Error("Cabang asal dan tujuan harus berbeda");
@@ -91,7 +98,7 @@ export async function tambahPengiriman(form: FormData) {
             tanggal_pesan: new Date(), tanggal_estimasi_tiba: new Date(estimasi),
             status_pengiriman: "Menunggu Penjadwalan", jenis_layanan: layanan, prioritas_kiriman: prioritas });
         await db.collection<Dok>("DETAIL_BARANG").insertOne({ _id: idBarang, id_pengiriman: idKirim, ...barang });
-        await catat("INSERT", { id_pengiriman: idKirim, id_barang: idBarang });
+        await catat(sesi, "INSERT", { id_pengiriman: idKirim, id_barang: idBarang });
         pesan = `Pengiriman ${idKirim} tersimpan.`;
     } catch (e) {
         if (!committed) await conn.rollback().catch(() => {});
@@ -100,10 +107,11 @@ export async function tambahPengiriman(form: FormData) {
     } finally {
         conn.release();
     }
-    kembali(pesan);
+    kembali(ke, pesan);
 }
 
 export async function ubahStatus(form: FormData) {
+    const sesi = await wajib("perusahaan");
     let pesan = "";
     try {
         const id = kode(form, "id", "KRM");
@@ -111,16 +119,17 @@ export async function ubahStatus(form: FormData) {
         const [res] = await pool.execute<ResultSetHeader>(
             "UPDATE PENGIRIMAN SET status_pengiriman = ? WHERE id_pengiriman = ?", [status, id]);
         await (await getDb()).collection<Dok>("PENGIRIMAN").updateOne({ _id: id }, { $set: { status_pengiriman: status } });
-        await catat("UPDATE", { id_pengiriman: id, status });
+        await catat(sesi, "UPDATE", { id_pengiriman: id, status });
         pesan = res.affectedRows ? `Status ${id} diperbarui.` : `Pengiriman ${id} tidak ditemukan.`;
     } catch (e) {
         console.error("[ubahStatus]", e);
         pesan = "Status gagal diperbarui. Coba lagi.";
     }
-    kembali(pesan);
+    kembali("/perusahaan/pengiriman", pesan);
 }
 
 export async function hapusPengiriman(form: FormData) {
+    const sesi = await wajib("perusahaan");
     let pesan = "";
     try {
         const id = kode(form, "id", "KRM");
@@ -128,13 +137,13 @@ export async function hapusPengiriman(form: FormData) {
         const db = await getDb();
         await db.collection<Dok>("PENGIRIMAN").deleteOne({ _id: id });
         for (const c of ["DETAIL_BARANG", "FAKTUR", "ASURANSI"]) await db.collection(c).deleteMany({ id_pengiriman: id });
-        await catat("DELETE", { id_pengiriman: id });
+        await catat(sesi, "DELETE", { id_pengiriman: id });
         pesan = res.affectedRows ? `Pengiriman ${id} dihapus beserta barang, faktur, dan asuransinya.` : `Pengiriman ${id} tidak ditemukan.`;
     } catch (e) {
         const err = e as { errno?: number; message: string };
         console.error("[hapusPengiriman]", e);
         pesan = err.errno === 1451 ? "Pengiriman ini tidak bisa dihapus karena masih dipakai data lain." : "Pengiriman gagal dihapus. Coba lagi.";
     }
-    kembali(pesan);
+    kembali("/perusahaan/pengiriman", pesan);
 }
 

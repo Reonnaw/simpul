@@ -4,8 +4,10 @@ import KartuData from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import { Kode } from "@/components/DataTable";
 import Kepala from "@/components/Kepala";
-import { BAHAYA, KATEGORI, LAYANAN, PRIORITAS, STATUS } from "@/lib/opsi";
-import { hapusPengiriman, tambahPengiriman, ubahStatus } from "./actions";
+import { STATUS } from "@/lib/opsi";
+import FormPengiriman from "@/components/FormPengiriman";
+import Pesan from "@/components/Pesan";
+import { hapusPengiriman, ubahStatus } from "@/server/actions/pengiriman";
 
 const LIST_SQL = `SELECT p.id_pengiriman, pl.nama_perusahaan, a.nama_cabang AS asal, t.nama_cabang AS tujuan,
     p.status_pengiriman, p.jenis_layanan, COUNT(b.id_barang) AS jumlah_barang
@@ -18,61 +20,20 @@ GROUP BY p.id_pengiriman, pl.nama_perusahaan, a.nama_cabang, t.nama_cabang, p.st
 ORDER BY p.id_pengiriman`;
 
 const s = (v: unknown) => String(v ?? "");
-const inp = "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-sm hover:border-muted";
-const tombol = "min-h-10 rounded-md bg-aksen px-4 text-sm font-medium text-white hover:bg-aksen-tua";
 
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-    return <label className="block space-y-1 text-sm"><span className="text-muted">{label}</span>{children}</label>;
-}
-
-function Pilihan({ name, opsi }: { name: string; opsi: string[] }) {
-    return <select name={name} className={inp}>{opsi.map((v) => <option key={v}>{v}</option>)}</select>;
-}
-
-async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["searchParams"] }) {
+async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/pengiriman">["searchParams"] }) {
     const { msg } = await searchParams;
     const [list, pelanggan, cabang] = await Promise.all([
         runSql(LIST_SQL),
         runSql("SELECT id_pelanggan, nama_perusahaan FROM PELANGGAN WHERE status_aktif = TRUE ORDER BY nama_perusahaan"),
         runSql("SELECT id_cabang, nama_cabang FROM KANTOR_CABANG ORDER BY id_cabang"),
     ]);
-    const opsiCabang = cabang.rows.map((r) => <option key={s(r.id_cabang)} value={s(r.id_cabang)}>{s(r.nama_cabang)}</option>);
 
     return (
         <>
-            {typeof msg === "string" && <p role="status" className="rounded-lg border border-info/50 bg-info/10 p-3 text-sm">{msg}</p>}
+            <Pesan msg={msg} />
 
-            <form action={tambahPengiriman} className="space-y-5 rounded-kotak border border-line bg-surface p-4 sm:p-5">
-                <div className="space-y-1">
-                    <h2 className="text-lg font-semibold">Pengiriman baru</h2>
-                    <p className="text-sm text-muted">Isi data rute dan barang yang dikirim. Pengiriman baru berstatus Menunggu Penjadwalan.</p>
-                </div>
-                <fieldset className="grid gap-3 sm:grid-cols-2">
-                    <legend className="mb-2 text-sm font-medium">Rute & layanan</legend>
-                    <F label="Pelanggan">
-                        <select name="id_pelanggan" className={inp} required>
-                            {pelanggan.rows.map((r) => <option key={s(r.id_pelanggan)} value={s(r.id_pelanggan)}>{s(r.nama_perusahaan)}</option>)}
-                        </select>
-                    </F>
-                    <F label="Estimasi tiba"><input type="date" name="tanggal_estimasi_tiba" className={inp} required /></F>
-                    <F label="Cabang asal"><select name="id_cabang_asal" className={inp}>{opsiCabang}</select></F>
-                    <F label="Cabang tujuan"><select name="id_cabang_tujuan" className={inp}>{opsiCabang}</select></F>
-                    <F label="Jenis layanan"><Pilihan name="jenis_layanan" opsi={LAYANAN} /></F>
-                    <F label="Prioritas"><Pilihan name="prioritas_kiriman" opsi={PRIORITAS} /></F>
-                </fieldset>
-                <fieldset className="grid gap-3 sm:grid-cols-2">
-                    <legend className="mb-2 text-sm font-medium">Barang</legend>
-                    <F label="Deskripsi barang"><input name="deskripsi_barang" maxLength={150} className={inp} required /></F>
-                    <F label="Kategori"><Pilihan name="kategori_barang" opsi={KATEGORI} /></F>
-                    <F label="Berat (kg)"><input type="number" name="berat_kg" min="0.01" step="any" className={inp} required /></F>
-                    <F label="Volume (m³)"><input type="number" name="volume_m3" min="0.01" step="any" className={inp} required /></F>
-                    <F label="Nilai barang (Rp)"><input type="number" name="nilai_barang" min="1" step="1" className={inp} required /></F>
-                    <F label="Tingkat bahaya"><Pilihan name="tingkat_bahaya" opsi={BAHAYA} /></F>
-                </fieldset>
-                <div className="flex justify-end border-t border-line pt-4">
-                    <button className={tombol}>Simpan pengiriman</button>
-                </div>
-            </form>
+            <FormPengiriman judul="Pengiriman baru" pelanggan={pelanggan.rows} cabang={cabang.rows} />
 
             <KartuData title="Daftar pengiriman" error={list.error}>
                 {!list.error && (
@@ -122,7 +83,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
     );
 }
 
-export default function Transaksi(props: PageProps<"/transaksi">) {
+export default async function Pengiriman(props: PageProps<"/perusahaan/pengiriman">) {
     return (
         <>
             <Kepala judul="Pengiriman">
