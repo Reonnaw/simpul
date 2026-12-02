@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { runSql } from "@/lib/mysql";
-import { getDb } from "@/lib/mongo";
+import { runSql } from "@/lib/db/mysql";
+import { getDb } from "@/lib/db/mongo";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import Konsol from "@/components/Konsol";

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Document } from "mongodb";
-import { runPipeline } from "@/lib/mongo";
+import { runPipeline } from "@/lib/db/mongo";
 import QueryCard from "@/components/QueryCard";
 import { cobaMongo } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { runSql } from "@/lib/mysql";
+import { runSql } from "@/lib/db/mysql";
 import QueryCard, { GagalQuery } from "@/components/QueryCard";
 import { cobaSql } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";

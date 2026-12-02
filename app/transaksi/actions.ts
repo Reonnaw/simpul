@@ -1,8 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import { pool } from "@/lib/mysql";
-import { getDb } from "@/lib/mongo";
+import { pool } from "@/lib/db/mysql";
+import { getDb } from "@/lib/db/mongo";
 import { BAHAYA, KATEGORI, LAYANAN, PRIORITAS, STATUS } from "@/lib/opsi";
 
 // dokumen Mongo di proyek ini memakai _id berupa kode teks (KRM001), bukan ObjectId

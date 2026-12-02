@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { runSql } from "@/lib/mysql";
+import { runSql } from "@/lib/db/mysql";
 import QueryCard from "@/components/QueryCard";
 import { cobaSql } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";

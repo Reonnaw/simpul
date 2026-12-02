@@ -1,8 +1,8 @@
 "use server";
 import type { FieldPacket, ResultSetHeader } from "mysql2";
 import { BSON } from "mongodb";
-import { pool } from "@/lib/mysql";
-import { getDb, plain } from "@/lib/mongo";
+import { pool } from "@/lib/db/mysql";
+import { getDb, plain } from "@/lib/db/mongo";
 import { MAKS_BARIS, MAKS_PERINTAH, cekPipeline, cekSql, pecahSql } from "@/lib/konsol";
 
 export type HasilSql = {

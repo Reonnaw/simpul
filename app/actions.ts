@@ -1,6 +1,6 @@
 "use server";
 import { refresh } from "next/cache";
-import { getDb, runPipeline } from "@/lib/mongo";
+import { getDb, runPipeline } from "@/lib/db/mongo";
 import { MERGE_JUMLAH, MERGE_TAGIHAN, OUT_REKAP } from "@/lib/ringkasan";
 
 export async function cariTerdekat(lng: number, lat: number, radiusKm: number) {
