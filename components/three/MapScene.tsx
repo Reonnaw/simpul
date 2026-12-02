@@ -5,7 +5,7 @@ import { Line, useCursor } from "@react-three/drei";
 import * as THREE from "three";
 import { cariTerdekat } from "@/app/actions";
 import Status from "@/components/Status";
-import { GagalQuery } from "@/components/QueryCard";
+import { GagalMuat } from "@/components/KartuData";
 import { Label, Panggung, useGerak, W } from "./Dunia";
 import Ikon, { type NamaIkon } from "../Ikon";
 import { cariJalan, diTanah, keLngLat, Pulau, S, tanahY, useMedan, type Medan } from "./Pulau";
@@ -274,7 +274,7 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                 <section className={KARTU}>
                     <label className="block space-y-2">
                         <span className="flex items-baseline justify-between text-sm">
-                            <span>Radius pencarian <code className="font-mono text-xs text-info">$geoNear</code></span>
+                            <span>Radius pencarian</span>
                             <b className="tabular-nums">{radius} km</b>
                         </span>
                         <input type="range" min={50} max={1000} step={50} value={radius} onChange={(e) => setRadius(Number(e.target.value))}
@@ -289,8 +289,8 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                                 <button onClick={hapusTitik} className="-mr-1 -mt-1 min-h-11 rounded-lg px-2 text-xs text-muted hover:text-ink">Hapus titik</button>
                             </div>
                             <p className="text-xs text-muted">dari {Math.abs(lat).toFixed(2)}° LS, {lng.toFixed(2)}° BT</p>
-                            {memuat && !hasil && <p className="text-sm text-muted">Menjalankan $geoNear di MongoDB…</p>}
-                            {hasil?.error && <GagalQuery error={hasil.error} />}
+                            {memuat && !hasil && <p className="text-sm text-muted">Mencari cabang terdekat…</p>}
+                            {hasil?.error && <GagalMuat />}
                             {hasil && !hasil.error && hasil.rows.length === 0 && (
                                 <p className="text-sm text-muted">Tidak ada cabang dalam {radius} km. Geser radius lebih besar atau klik lebih dekat ke menara.</p>
                             )}

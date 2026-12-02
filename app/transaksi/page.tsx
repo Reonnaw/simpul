@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { runSql } from "@/lib/db/mysql";
-import QueryCard from "@/components/QueryCard";
-import { cobaSql } from "@/lib/konsol";
+import KartuData from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import { Kode } from "@/components/DataTable";
 import Kepala from "@/components/Kepala";
@@ -17,13 +16,6 @@ JOIN KANTOR_CABANG t ON t.id_cabang = p.id_cabang_tujuan
 LEFT JOIN DETAIL_BARANG b ON b.id_pengiriman = p.id_pengiriman
 GROUP BY p.id_pengiriman, pl.nama_perusahaan, a.nama_cabang, t.nama_cabang, p.status_pengiriman, p.jenis_layanan
 ORDER BY p.id_pengiriman`;
-
-const TX_SQL = `START TRANSACTION;
-INSERT INTO PENGIRIMAN (...) VALUES (?, ?, ?, ?, NULL, CURDATE(), ?, 'Menunggu Penjadwalan', ?, ?);
-INSERT INTO DETAIL_BARANG (...) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-COMMIT; -- kalau salah satu gagal: ROLLBACK
-UPDATE PENGIRIMAN SET status_pengiriman = ? WHERE id_pengiriman = ?;
-DELETE FROM PENGIRIMAN WHERE id_pengiriman = ?; -- DETAIL_BARANG, FAKTUR, ASURANSI: ON DELETE CASCADE`;
 
 const s = (v: unknown) => String(v ?? "");
 const inp = "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-sm hover:border-muted";
@@ -53,7 +45,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
             <form action={tambahPengiriman} className="space-y-5 rounded-kotak border border-line bg-surface p-4 sm:p-5">
                 <div className="space-y-1">
                     <h2 className="text-lg font-semibold">Pengiriman baru</h2>
-                    <p className="text-sm text-muted">Satu pengiriman dan satu barang disimpan dalam satu transaksi. Kalau salah satu INSERT gagal, keduanya dibatalkan.</p>
+                    <p className="text-sm text-muted">Isi data rute dan barang yang dikirim. Pengiriman baru berstatus Menunggu Penjadwalan.</p>
                 </div>
                 <fieldset className="grid gap-3 sm:grid-cols-2">
                     <legend className="mb-2 text-sm font-medium">Rute & layanan</legend>
@@ -77,17 +69,12 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
                     <F label="Nilai barang (Rp)"><input type="number" name="nilai_barang" min="1" step="1" className={inp} required /></F>
                     <F label="Tingkat bahaya"><Pilihan name="tingkat_bahaya" opsi={BAHAYA} /></F>
                 </fieldset>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                        <input type="checkbox" name="simulasi_gagal" className="size-4" />
-                        Paksa error setelah INSERT pertama (untuk membuktikan ROLLBACK)
-                    </label>
-                    <button className={tombol}>Simpan transaksi</button>
+                <div className="flex justify-end border-t border-line pt-4">
+                    <button className={tombol}>Simpan pengiriman</button>
                 </div>
             </form>
 
-            <QueryCard title="Daftar pengiriman" materi="INSERT · UPDATE · DELETE + TRANSACTION + FK" coba={cobaSql(LIST_SQL)}
-                query={`${LIST_SQL}\n\n-- perintah tulis yang dipakai:\n${TX_SQL}`} error={list.error}>
+            <KartuData title="Daftar pengiriman" error={list.error}>
                 {!list.error && (
                     <div className="overflow-x-auto rounded-lg border border-line">
                         <table className="w-full text-sm">
@@ -130,7 +117,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
                         </table>
                     </div>
                 )}
-            </QueryCard>
+            </KartuData>
         </>
     );
 }
@@ -138,8 +125,8 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
 export default function Transaksi(props: PageProps<"/transaksi">) {
     return (
         <>
-            <Kepala sumber="MySQL (TiDB) · PENGIRIMAN, DETAIL_BARANG" judul="Transaksi pengiriman">
-                Tambah, ubah status, atau hapus pengiriman. Setiap perubahan juga dicatat ke log aktivitas di MongoDB.
+            <Kepala judul="Pengiriman">
+                Buat pengiriman baru, perbarui statusnya, atau hapus pengiriman yang batal.
             </Kepala>
             <Suspense fallback={<Memuat apa="daftar pengiriman" />}><Isi searchParams={props.searchParams} /></Suspense>
         </>

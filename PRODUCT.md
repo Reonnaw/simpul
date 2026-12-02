@@ -31,10 +31,10 @@ Aplikasi ini memakai dua basis data sesuai kekuatannya (polyglot persistence): M
 
 ## Capabilities and Constraints
 
-- Halaman yang ada: Peta (cabang terdekat, rute), Hierarki cabang, Armada (utilisasi truk), Transaksi (CRUD pengiriman dengan transaksi MySQL), Laporan SQL, MongoDB (pencarian, explain, log), Analitik (25 pipeline), Normalisasi, Konsol query.
+- Halaman yang ada: Peta cabang (cabang terdekat, rute), Pengiriman (buat, ubah status, hapus), Armada (utilisasi truk), Hierarki cabang, Laporan & analitik.
+- Web hanya untuk pengguna, bukan sisi developer (keputusan pemilik, 2 Desember 2026): tidak ada halaman yang memberi akses langsung ke database (Konsol query, Laporan SQL, MongoDB, Normalisasi dihapus), tidak ada teks kueri, nama tabel/collection, istilah teknis, atau pesan error mentah di layar. Bukti kueri untuk penilaian ada di laporan dan DataGrip, bukan di web.
 - Data dan struktur database tidak berubah karena desain; yang diubah hanya tampilan.
 - Fitur baru apa pun harus ditanyakan ke pemilik dulu sebelum ditambahkan.
-- Query Inspector (teks kueri di balik setiap kartu) tetap tersedia tetapi tidak menjadi pusat perhatian.
 - Stack: Next.js 16 (App Router), React 19, Tailwind CSS 4, Three.js, Recharts; deploy ke Vercel region sin1.
 
 ## Brand Commitments
@@ -52,4 +52,4 @@ Aplikasi ini memakai dua basis data sesuai kekuatannya (polyglot persistence): M
 1. Data dulu: tabel, angka, dan formulir menjadi pusat setiap halaman.
 2. Terasa seperti sistem informasi biasa yang dipakai sehari-hari, bukan halaman demo.
 3. Tidak ada yang ditambahkan tanpa persetujuan pemilik.
-4. Setiap angka tetap dapat ditelusuri ke kuerinya bila diminta.
+4. Bahasa pengguna, bukan bahasa basis data: label, pesan, dan judul memakai istilah operasional.

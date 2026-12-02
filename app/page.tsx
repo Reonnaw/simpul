@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getDb, plain, runPipeline } from "@/lib/db/mongo";
-import QueryCard from "@/components/QueryCard";
-import { cobaMongo } from "@/lib/konsol";
+import KartuData from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import Status from "@/components/Status";
@@ -45,8 +44,8 @@ async function Isi() {
                 ))}
             </dl>
             <MapScene cabang={cabang} rute={rows} />
-            <QueryCard title="Rute antarcabang" materi="$group + $addToSet" query={RUTE} coba={cobaMongo("PENGIRIMAN", RUTE)} error={rute.error}
-                note="Pengiriman dikelompokkan per pasangan asal dan tujuan. Status unik tiap rute dikumpulkan dengan $addToSet.">
+            <KartuData title="Rute antarcabang" error={rute.error}
+                note="Jumlah pengiriman dan statusnya untuk setiap pasangan cabang asal dan tujuan.">
                 {!rute.error && (
                     <ul className="divide-y divide-line rounded-md border border-line">
                         {rows.length === 0 && <li className="p-4 text-sm text-muted">Belum ada pengiriman. Tambahkan dari halaman Transaksi.</li>}
@@ -62,7 +61,7 @@ async function Isi() {
                         ))}
                     </ul>
                 )}
-            </QueryCard>
+            </KartuData>
         </>
     );
 }
@@ -70,10 +69,9 @@ async function Isi() {
 export default function Peta() {
     return (
         <>
-            <Kepala sumber="MongoDB · KANTOR_CABANG, PENGIRIMAN" judul="Peta jaringan cabang">
+            <Kepala judul="Peta jaringan cabang">
                 Setiap tiang adalah gudang cabang dan setiap jalur adalah rute pengiriman. Klik tiang untuk detail cabang,
-                atau klik sembarang titik di peta untuk menjalankan <code className="font-mono text-sm text-info">$geoNear</code> dan
-                menemukan cabang terdekat.
+                atau klik titik mana pun di peta untuk mencari cabang terdekat.
             </Kepala>
             <Suspense fallback={<Memuat apa="peta jaringan" />}><Isi /></Suspense>
         </>

@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { runPipeline } from "@/lib/db/mongo";
-import QueryCard, { GagalQuery } from "@/components/QueryCard";
-import { cobaMongo } from "@/lib/konsol";
+import KartuData, { GagalMuat } from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import UtilisasiArmada, { type Util } from "@/components/UtilisasiArmada";
@@ -25,9 +24,8 @@ async function Isi() {
     const u = await runPipeline("PENUGASAN_ARMADA", UTIL);
     return (
         <>
-            {u.error ? <GagalQuery error={u.error} /> : <UtilisasiArmada data={u.rows as Util[]} />}
-            <QueryCard title="Utilisasi per penugasan" materi="$lookup ×3 + $unwind + $divide" query={UTIL} coba={cobaMongo("PENUGASAN_ARMADA", UTIL)} rows={u.rows} error={u.error}
-                note="Empat collection digabung: penugasan, pengiriman, barang, dan kendaraan." />
+            {u.error ? <GagalMuat /> : <UtilisasiArmada data={u.rows as Util[]} />}
+            <KartuData title="Utilisasi per penugasan" rows={u.rows} error={u.error} />
         </>
     );
 }
@@ -35,8 +33,8 @@ async function Isi() {
 export default function Armada() {
     return (
         <>
-            <Kepala sumber="MongoDB · PENUGASAN_ARMADA, KENDARAAN, DETAIL_BARANG" judul="Utilisasi armada">
-                Utilisasi = total berat barang ÷ kapasitas kendaraan, per penugasan.
+            <Kepala judul="Utilisasi armada">
+                Seberapa penuh muatan setiap truk dibanding kapasitasnya, per penugasan.
             </Kepala>
             <Suspense fallback={<Memuat apa="data armada" />}><Isi /></Suspense>
         </>

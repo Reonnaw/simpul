@@ -9,6 +9,8 @@ const NADA: Record<string, [string, string]> = {
     Berjalan: ["bg-aksen-muda text-aksen-tua", "bg-aksen"],
     Dijadwalkan: ["bg-raised text-muted", "bg-muted"],
     Terlambat: ["bg-bad/10 text-bad", "bg-bad"],
+    "Belum Lunas": ["bg-warn/10 text-warn", "bg-warn"],
+    Sebagian: ["bg-warn/10 text-warn", "bg-warn"],
 };
 
 export const adalahStatus = (v: unknown): v is string => typeof v === "string" && v in NADA;

@@ -2,13 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { runPipeline } from "@/lib/db/mongo";
-import QueryCard from "@/components/QueryCard";
-import { cobaMongo } from "@/lib/konsol";
+import KartuData from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import PohonCabang, { type Simpul } from "@/components/PohonCabang";
 
-const KEDALAMAN: [string, string | null][] = [["Semua tingkat", null], ["maxDepth 0", "0"], ["maxDepth 1", "1"]];
+const KEDALAMAN: [string, string | null][] = [["Semua tingkat", null], ["Bawahan langsung", "0"], ["Sampai dua tingkat", "1"]];
 
 async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["searchParams"] }) {
     await connection(); // driver MongoDB memakai waktu saat ini, jadi wajib dirender per request
@@ -46,7 +45,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["sea
 
     return (
         <>
-            <nav aria-label="Kedalaman penelusuran" className="flex flex-wrap gap-2">
+            <nav aria-label="Tingkat yang ditampilkan" className="flex flex-wrap gap-2">
                 {KEDALAMAN.map(([label, v]) => (
                     <Link key={label} href={v === null ? "/hierarki" : `/hierarki?depth=${v}`} aria-current={String(d) === String(v) ? "page" : undefined}
                         className={`flex min-h-9 items-center rounded-md border px-3 text-sm ${String(d) === String(v) ? "border-aksen bg-aksen-muda font-medium text-aksen-tua" : "border-line bg-surface hover:border-line-strong"}`}>
@@ -55,9 +54,9 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["sea
                 ))}
             </nav>
             {!b.error && <PohonCabang nodes={b.rows as Simpul[]} />}
-            <QueryCard title="Seluruh bawahan kantor pusat" materi="$graphLookup + maxDepth + $unwind" query={bawahan} coba={cobaMongo("KANTOR_CABANG", bawahan)} rows={b.rows} error={b.error} />
-            <QueryCard title="Rantai atasan setiap cabang" materi="$graphLookup + $sortArray + $map" query={rantai} coba={cobaMongo("KANTOR_CABANG", rantai)} rows={r.rows} error={r.error} />
-            <QueryCard title="Cabang yang terjangkau dari Semarang lewat rute pengiriman" materi="$graphLookup antarcollection" query={jaringan} coba={cobaMongo("KANTOR_CABANG", jaringan)} rows={j.rows} error={j.error} />
+            <KartuData title="Seluruh bawahan kantor pusat" rows={b.rows} error={b.error} />
+            <KartuData title="Rantai atasan setiap cabang" rows={r.rows} error={r.error} />
+            <KartuData title="Cabang yang terjangkau dari Semarang lewat rute pengiriman" rows={j.rows} error={j.error} />
         </>
     );
 }
@@ -65,8 +64,8 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/hierarki">["sea
 export default function Hierarki(props: PageProps<"/hierarki">) {
     return (
         <>
-            <Kepala sumber="MongoDB · KANTOR_CABANG · $graphLookup" judul="Hierarki cabang">
-                Penelusuran rekursif dari kantor pusat Jakarta ke semua cabang di bawahnya. Batasi kedalamannya dengan maxDepth.
+            <Kepala judul="Hierarki cabang">
+                Struktur cabang dari kantor pusat Jakarta sampai cabang di bawahnya.
             </Kepala>
             <Suspense fallback={<Memuat apa="hierarki cabang" />}><Isi searchParams={props.searchParams} /></Suspense>
         </>

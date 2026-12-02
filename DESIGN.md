@@ -132,16 +132,16 @@ components:
 
 **Creative North Star: "Buku Kerja Ekspedisi"**
 
-Simpul adalah alat kerja harian, bukan halaman pameran. Setiap layar dibuka dengan judul halaman dan sumber datanya, lalu tabel, formulir, atau grafik langsung memenuhi lebar area kerja. Dunia visualnya dingin dan tenang: dasar abu sangat terang, permukaan putih, garis 1px, teks hampir hitam, dan satu biru tua yang hanya muncul untuk aksi, menu aktif, dan seleksi. Kepadatannya setara Linear atau Notion: teks dasar 15px, tabel 14px, label 12px, tanpa ruang kosong dekoratif.
+Simpul adalah alat kerja harian, bukan halaman pameran. Setiap layar dibuka dengan judul halaman dan keterangan singkat, lalu tabel, formulir, atau grafik langsung memenuhi lebar area kerja. Dunia visualnya dingin dan tenang: dasar abu sangat terang, permukaan putih, garis 1px, teks hampir hitam, dan satu biru tua yang hanya muncul untuk aksi, menu aktif, dan seleksi. Kepadatannya setara Linear atau Notion: teks dasar 15px, tabel 14px, label 12px, tanpa ruang kosong dekoratif.
 
-Benang merah antarhalaman adalah chip kode data: setiap kode seperti KRM001 atau CBG003 tampil sebagai chip mono kecil di atas abu `raised`, di tabel, di bagan hierarki, di daftar armada, dan di daftar rute peta. Kueri di balik setiap angka tetap bisa dibuka, tetapi tersimpan di kaki kartu yang tertutup ("Lihat kueri"), tidak pernah memimpin.
+Benang merah antarhalaman adalah chip kode data: setiap kode seperti KRM001 atau CBG003 tampil sebagai chip mono kecil di atas abu `raised`, di tabel, di bagan hierarki, di daftar armada, dan di daftar rute peta. Web ini untuk pengguna, bukan developer: tidak ada teks kueri, nama tabel, atau istilah basis data di layar.
 
 Visual 3D hanya hidup di halaman peta (`/`) dan memakai palet yang sama dengan token CSS. Halaman lain memakai grafik 2D Recharts tanpa animasi. Ikon dan logo adalah SVG garis milik sendiri.
 
 **Key Characteristics:**
 - Terang, dingin, padat; tabel dan formulir menjadi pusat.
 - Satu aksen biru tua; warna status hanya bila bermakna.
-- Geist untuk antarmuka, Geist Mono hanya untuk kode, kueri, dan kode data.
+- Geist untuk antarmuka, Geist Mono hanya untuk kode data.
 - Sudut 4–8px, garis 1px, bayangan nyaris tidak terlihat.
 - Chip kode mono sebagai signature move di semua halaman.
 
@@ -157,17 +157,17 @@ Palet abu dingin dengan satu aksen biru tua dan empat warna status; semua pasang
 ### Secondary
 - **Hijau Selesai** (`ok`): status Terkirim, Selesai, Lunas; utilisasi armada di bawah 70%.
 - **Kuning Singgah** (`warn`): status Transit; utilisasi 70–90%.
-- **Merah Gagal** (`bad`): status Terlambat, pesan gagal kueri, aksi Hapus; utilisasi di atas 90%.
+- **Merah Gagal** (`bad`): status Terlambat, pesan gagal memuat data, aksi Hapus; utilisasi di atas 90%.
 - **Biru Laut Info** (`info`): pemberitahuan netral setelah aksi (kotak `info` 10% dengan garis `info` 40–50%).
 
 ### Neutral
-- **Dasar Kerja** (`bg`): latar halaman, latar input, blok kueri `pre`, hover baris tabel.
+- **Dasar Kerja** (`bg`): latar halaman, latar input, hover baris tabel.
 - **Kertas** (`surface`): kartu, sidebar, bilah atas ponsel, menu ponsel.
 - **Abu Terangkat** (`raised`): kepala tabel, chip kode, hover menu, kerangka memuat, trek bar utilisasi.
 - **Garis** (`line`): semua batas 1px: kartu, tabel, pemisah baris, sidebar.
 - **Garis Tegas** (`line-strong`): garis cabang hierarki, kotak kosong putus-putus, scrollbar.
 - **Tinta** (`ink`): teks utama.
-- **Tinta Redup** (`muted`): sumber data, label kolom, label formulir, keterangan.
+- **Tinta Redup** (`muted`): label kolom, label formulir, keterangan.
 
 ### Named Rules
 **The Satu Suara Rule.** `aksen` hanya untuk aksi, posisi aktif, fokus, dan seleksi. Tidak untuk dekorasi, judul, atau latar besar.
@@ -190,11 +190,11 @@ Palet abu dingin dengan satu aksen biru tua dan empat warna status; semua pasang
 - **Stat** (600, 20px, angka tabular): angka ringkasan di strip statistik peta; utilisasi armada 18px.
 - **Body** (400, 15px): teks dasar `body`. Paragraf penjelas di bawah judul 14px `muted`, maksimal `max-w-3xl`.
 - **Body kecil** (400, 14px): isi tabel, formulir, menu, tombol.
-- **Label** (500, 12px, kapital kalimat): kepala kolom, nama grup menu, sumber data, legenda, status.
-- **Mono** (400, 12px): chip kode, kolom kode (`mono` di `DataTable`), blok kueri, nama operator di kaki kartu.
+- **Label** (500, 12px, kapital kalimat): kepala kolom, nama grup menu, legenda, status.
+- **Mono** (400, 12px): chip kode data.
 
 ### Named Rules
-**The Mono Berarti Kode Rule.** Geist Mono hanya untuk kode data, kueri, dan nilai teknis. Label, angka biasa, dan judul tetap Geist.
+**The Mono Berarti Kode Rule.** Geist Mono hanya untuk kode data. Label, angka biasa, dan judul tetap Geist.
 
 **The Angka Sejajar Rule.** Sel tabel, `dd`, dan semua angka statistik memakai angka tabular, rata kanan bila kolomnya numerik.
 
@@ -239,19 +239,19 @@ Tegas dan kecil.
 - **Shadow Strategy:** Kotak (lihat Elevation & Depth).
 - **Border:** 1px `line`.
 - **Internal Padding:** 16px, 20px dari `sm`.
-- **Kartu data:** judul 16px dan catatan `muted`, lalu isi; kaki kartu bergaris atas berisi tautan tertutup "Lihat kueri" (12px `muted`, chevron berputar 90° saat dibuka) dengan nama operator dalam mono; isinya blok `pre` di atas `bg` dan tombol sekunder "Jalankan di konsol".
+- **Kartu data:** judul 16px dan catatan `muted`, lalu isi (tabel, grafik, atau formulir). Tanpa kaki kueri.
 
 ### Inputs / Fields
 - **Style:** latar `bg`, garis 1px `line`, sudut 8px, tinggi 44px, teks 14px; label 14px `muted` di atas.
 - **Focus:** hover menggeser garis ke `muted`; fokus memakai cincin global `aksen`. Caret dan kontrol bawaan berwarna `aksen`.
-- **Error:** kotak `bad` 5% dengan garis `bad` 30%, kalimat pertama medium `bad`, pesan teknis dalam mono.
+- **Error:** kotak `bad` 5% dengan garis `bad` 30%, kalimat pertama medium `bad`, lalu langkah pemulihan; pesan teknis hanya di log server.
 
 ### Navigation
-- **Sidebar:** merek (logo 32px, "Simpul" 15px semibold, subjudul 12px `muted`), grup berlabel 12px `muted`, item 40px dengan ikon 18px. Default `ink` 80%, hover latar `raised`; aktif latar `aksen-muda`, teks `aksen-tua` medium, ikon `aksen`, `aria-current="page"`. Kaki sidebar menyebut basis data dalam 12px `muted`.
+- **Sidebar:** merek (logo 32px, "Simpul" 15px semibold, subjudul 12px `muted`), grup berlabel 12px `muted`, item 40px dengan ikon 18px. Default `ink` 80%, hover latar `raised`; aktif latar `aksen-muda`, teks `aksen-tua` medium, ikon `aksen`, `aria-current="page"`.
 - **Ponsel:** bilah atas 56px lengket, tombol menu/tutup 40px, menu memenuhi layar di bawah bilah.
 
 ### Kepala halaman
-Judul 24px, baris sumber data 12px `muted` dengan ikon database 14px, paragraf penjelas opsional, ditutup garis bawah `line` dan jarak 20px.
+Judul 24px, paragraf penjelas opsional 14px `muted`, ditutup garis bawah `line` dan jarak 20px.
 
 ### Tabel data
 Bingkai 1px sudut 6px, kepala lengket `raised` dengan label 12px `muted`, baris dipisah garis `line`, hover baris `bg`. Kolom angka rata kanan, tanggal diformat `id-ID` WIB, kosong ditulis "–", kolom kode bisa dipaksa mono. Keadaan kosong: kotak garis putus-putus `line-strong` dengan kalimat `muted` di tengah.
@@ -268,9 +268,9 @@ Kartu dengan ikon putar 16px (berhenti pada `prefers-reduced-motion`), kalimat "
 ## Do's and Don'ts
 
 ### Do:
-- **Do** buka setiap halaman dengan `Kepala`: judul 24px dan sumber data (tabel atau collection) di bawahnya.
+- **Do** buka setiap halaman dengan `Kepala`: judul 24px dan keterangan singkat dalam bahasa pengguna.
 - **Do** tampilkan setiap kode data `AAA000` sebagai chip Kode mono di atas `raised`, di mana pun ia muncul.
-- **Do** simpan teks kueri di kaki kartu yang tertutup ("Lihat kueri"), bukan di badan kartu.
+- **Don't** tampilkan teks kueri, nama tabel/collection, operator basis data, atau pesan error mentah.
 - **Do** pakai pil Status untuk nilai status, dengan pemetaan warna yang sudah ada.
 - **Do** cerminkan setiap perubahan token di objek `W` three.js dan warna Recharts.
 - **Do** pakai ikon dari `Ikon` (garis 24px, stroke 1.75); tambah jalur baru dengan gaya yang sama.

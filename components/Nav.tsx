@@ -7,8 +7,7 @@ import Logo from "./Logo";
 
 const GRUP: { judul: string; menu: [string, string, NamaIkon][] }[] = [
     { judul: "Operasional", menu: [["/", "Peta cabang", "peta"], ["/transaksi", "Pengiriman", "paket"], ["/armada", "Armada", "truk"], ["/hierarki", "Hierarki cabang", "hierarki"]] },
-    { judul: "Laporan", menu: [["/analitik", "Analitik", "grafik"], ["/laporan-sql", "Laporan SQL", "tabel"]] },
-    { judul: "Basis data", menu: [["/mongo", "MongoDB", "database"], ["/normalisasi", "Skema & normalisasi", "skema"], ["/konsol", "Konsol query", "terminal"]] },
+    { judul: "Laporan", menu: [["/analitik", "Laporan & analitik", "grafik"]] },
 ];
 
 function Menu({ path, onPilih }: { path: string; onPilih?: () => void }) {
@@ -68,10 +67,6 @@ export default function Nav() {
             <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:border-line lg:bg-surface lg:px-3 lg:py-5">
                 <div className="px-1.5"><Merek /></div>
                 <Menu path={path} />
-                <p className="mt-auto flex items-center gap-2 px-2.5 text-xs text-muted">
-                    <Ikon nama="database" className="size-4" />
-                    MySQL (TiDB) · MongoDB Atlas
-                </p>
             </aside>
         </>
     );

@@ -75,7 +75,6 @@ export async function tambahPengiriman(form: FormData) {
                 tanggal_pesan, tanggal_estimasi_tiba, status_pengiriman, jenis_layanan, prioritas_kiriman)
             VALUES (?, ?, ?, ?, NULL, CURDATE(), ?, 'Menunggu Penjadwalan', ?, ?)`,
             [idKirim, pelanggan, asal, tujuan, estimasi, layanan, prioritas]);
-        if (form.get("simulasi_gagal")) throw new Error("Simulasi gagal setelah INSERT pertama, jadi INSERT PENGIRIMAN ikut dibatalkan");
         await conn.execute(
             `INSERT INTO DETAIL_BARANG (id_barang, id_pengiriman, deskripsi_barang, kategori_barang, berat_kg,
                 volume_m3, nilai_barang, tingkat_bahaya)
@@ -93,10 +92,11 @@ export async function tambahPengiriman(form: FormData) {
             status_pengiriman: "Menunggu Penjadwalan", jenis_layanan: layanan, prioritas_kiriman: prioritas });
         await db.collection<Dok>("DETAIL_BARANG").insertOne({ _id: idBarang, id_pengiriman: idKirim, ...barang });
         await catat("INSERT", { id_pengiriman: idKirim, id_barang: idBarang });
-        pesan = `Berhasil: ${idKirim} dan ${idBarang} tersimpan (COMMIT) lalu disalin ke MongoDB`;
+        pesan = `Pengiriman ${idKirim} tersimpan.`;
     } catch (e) {
         if (!committed) await conn.rollback().catch(() => {});
-        pesan = (committed ? "Tersimpan di MySQL, tapi gagal sinkron ke MongoDB: " : "Gagal, transaksi di-ROLLBACK: ") + (e as Error).message;
+        console.error("[tambahPengiriman]", e);
+        pesan = committed ? "Pengiriman tersimpan, tetapi sebagian data belum diperbarui. Hubungi admin." : "Pengiriman gagal disimpan. Tidak ada data yang berubah; coba lagi.";
     } finally {
         conn.release();
     }
@@ -112,9 +112,10 @@ export async function ubahStatus(form: FormData) {
             "UPDATE PENGIRIMAN SET status_pengiriman = ? WHERE id_pengiriman = ?", [status, id]);
         await (await getDb()).collection<Dok>("PENGIRIMAN").updateOne({ _id: id }, { $set: { status_pengiriman: status } });
         await catat("UPDATE", { id_pengiriman: id, status });
-        pesan = `UPDATE ${id}: ${res.affectedRows} baris berubah`;
+        pesan = res.affectedRows ? `Status ${id} diperbarui.` : `Pengiriman ${id} tidak ditemukan.`;
     } catch (e) {
-        pesan = "Gagal: " + (e as Error).message;
+        console.error("[ubahStatus]", e);
+        pesan = "Status gagal diperbarui. Coba lagi.";
     }
     kembali(pesan);
 }
@@ -128,10 +129,11 @@ export async function hapusPengiriman(form: FormData) {
         await db.collection<Dok>("PENGIRIMAN").deleteOne({ _id: id });
         for (const c of ["DETAIL_BARANG", "FAKTUR", "ASURANSI"]) await db.collection(c).deleteMany({ id_pengiriman: id });
         await catat("DELETE", { id_pengiriman: id });
-        pesan = `DELETE ${id}: ${res.affectedRows} baris dihapus; DETAIL_BARANG, FAKTUR, ASURANSI ikut terhapus (ON DELETE CASCADE)`;
+        pesan = res.affectedRows ? `Pengiriman ${id} dihapus beserta barang, faktur, dan asuransinya.` : `Pengiriman ${id} tidak ditemukan.`;
     } catch (e) {
         const err = e as { errno?: number; message: string };
-        pesan = err.errno === 1451 ? "Ditolak FOREIGN KEY (ON DELETE RESTRICT): " + err.message : "Gagal: " + err.message;
+        console.error("[hapusPengiriman]", e);
+        pesan = err.errno === 1451 ? "Pengiriman ini tidak bisa dihapus karena masih dipakai data lain." : "Pengiriman gagal dihapus. Coba lagi.";
     }
     kembali(pesan);
 }

@@ -4,41 +4,195 @@
   "title": "Design System: Simpul — SIM-LOG 3D",
   "extensions": {
     "colorMeta": {
-      "aksen": { "role": "primary", "displayName": "Biru Simpul", "canonical": "#2453c7", "tonalRamp": ["oklch(22% 0.08 265)", "oklch(32% 0.13 265)", "oklch(42% 0.17 265)", "oklch(49% 0.19 265)", "oklch(60% 0.15 265)", "oklch(72% 0.10 265)", "oklch(84% 0.05 265)", "oklch(95% 0.02 265)"] },
-      "aksen-tua": { "role": "primary", "displayName": "Biru Simpul Tua", "canonical": "#1b4099" },
-      "aksen-muda": { "role": "primary", "displayName": "Kabut Biru", "canonical": "#e9effc" },
-      "ok": { "role": "secondary", "displayName": "Hijau Selesai", "canonical": "#1b7a3a", "tonalRamp": ["oklch(22% 0.06 148)", "oklch(32% 0.09 148)", "oklch(42% 0.11 148)", "oklch(52% 0.13 148)", "oklch(64% 0.12 148)", "oklch(75% 0.09 148)", "oklch(86% 0.05 148)", "oklch(95% 0.02 148)"] },
-      "warn": { "role": "secondary", "displayName": "Kuning Singgah", "canonical": "#9a5b06", "tonalRamp": ["oklch(22% 0.05 65)", "oklch(32% 0.08 65)", "oklch(42% 0.10 65)", "oklch(52% 0.12 65)", "oklch(64% 0.13 65)", "oklch(76% 0.11 65)", "oklch(87% 0.06 65)", "oklch(96% 0.02 65)"] },
-      "bad": { "role": "secondary", "displayName": "Merah Gagal", "canonical": "#c02f0c", "tonalRamp": ["oklch(22% 0.07 35)", "oklch(32% 0.12 35)", "oklch(42% 0.16 35)", "oklch(52% 0.19 35)", "oklch(63% 0.16 35)", "oklch(74% 0.11 35)", "oklch(86% 0.05 35)", "oklch(96% 0.02 35)"] },
-      "info": { "role": "secondary", "displayName": "Biru Laut Info", "canonical": "#0d6680", "tonalRamp": ["oklch(22% 0.04 225)", "oklch(32% 0.06 225)", "oklch(43% 0.08 225)", "oklch(52% 0.09 225)", "oklch(63% 0.08 225)", "oklch(75% 0.06 225)", "oklch(86% 0.03 225)", "oklch(96% 0.01 225)"] },
-      "bg": { "role": "neutral", "displayName": "Dasar Kerja", "canonical": "#f6f7f9", "tonalRamp": ["#15171c", "#2a2e36", "#3f444e", "#59606c", "#8a919c", "#c9ced6", "#e1e4e9", "#f6f7f9"] },
-      "surface": { "role": "neutral", "displayName": "Kertas", "canonical": "#ffffff" },
-      "raised": { "role": "neutral", "displayName": "Abu Terangkat", "canonical": "#eff1f4" },
-      "line": { "role": "neutral", "displayName": "Garis", "canonical": "#e1e4e9" },
-      "line-strong": { "role": "neutral", "displayName": "Garis Tegas", "canonical": "#c9ced6" },
-      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#15171c" },
-      "muted": { "role": "neutral", "displayName": "Tinta Redup", "canonical": "#59606c" }
+      "aksen": {
+        "role": "primary",
+        "displayName": "Biru Simpul",
+        "canonical": "#2453c7",
+        "tonalRamp": [
+          "oklch(22% 0.08 265)",
+          "oklch(32% 0.13 265)",
+          "oklch(42% 0.17 265)",
+          "oklch(49% 0.19 265)",
+          "oklch(60% 0.15 265)",
+          "oklch(72% 0.10 265)",
+          "oklch(84% 0.05 265)",
+          "oklch(95% 0.02 265)"
+        ]
+      },
+      "aksen-tua": {
+        "role": "primary",
+        "displayName": "Biru Simpul Tua",
+        "canonical": "#1b4099"
+      },
+      "aksen-muda": {
+        "role": "primary",
+        "displayName": "Kabut Biru",
+        "canonical": "#e9effc"
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Hijau Selesai",
+        "canonical": "#1b7a3a",
+        "tonalRamp": [
+          "oklch(22% 0.06 148)",
+          "oklch(32% 0.09 148)",
+          "oklch(42% 0.11 148)",
+          "oklch(52% 0.13 148)",
+          "oklch(64% 0.12 148)",
+          "oklch(75% 0.09 148)",
+          "oklch(86% 0.05 148)",
+          "oklch(95% 0.02 148)"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Kuning Singgah",
+        "canonical": "#9a5b06",
+        "tonalRamp": [
+          "oklch(22% 0.05 65)",
+          "oklch(32% 0.08 65)",
+          "oklch(42% 0.10 65)",
+          "oklch(52% 0.12 65)",
+          "oklch(64% 0.13 65)",
+          "oklch(76% 0.11 65)",
+          "oklch(87% 0.06 65)",
+          "oklch(96% 0.02 65)"
+        ]
+      },
+      "bad": {
+        "role": "secondary",
+        "displayName": "Merah Gagal",
+        "canonical": "#c02f0c",
+        "tonalRamp": [
+          "oklch(22% 0.07 35)",
+          "oklch(32% 0.12 35)",
+          "oklch(42% 0.16 35)",
+          "oklch(52% 0.19 35)",
+          "oklch(63% 0.16 35)",
+          "oklch(74% 0.11 35)",
+          "oklch(86% 0.05 35)",
+          "oklch(96% 0.02 35)"
+        ]
+      },
+      "info": {
+        "role": "secondary",
+        "displayName": "Biru Laut Info",
+        "canonical": "#0d6680",
+        "tonalRamp": [
+          "oklch(22% 0.04 225)",
+          "oklch(32% 0.06 225)",
+          "oklch(43% 0.08 225)",
+          "oklch(52% 0.09 225)",
+          "oklch(63% 0.08 225)",
+          "oklch(75% 0.06 225)",
+          "oklch(86% 0.03 225)",
+          "oklch(96% 0.01 225)"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Dasar Kerja",
+        "canonical": "#f6f7f9",
+        "tonalRamp": [
+          "#15171c",
+          "#2a2e36",
+          "#3f444e",
+          "#59606c",
+          "#8a919c",
+          "#c9ced6",
+          "#e1e4e9",
+          "#f6f7f9"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Kertas",
+        "canonical": "#ffffff"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Abu Terangkat",
+        "canonical": "#eff1f4"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Garis",
+        "canonical": "#e1e4e9"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Garis Tegas",
+        "canonical": "#c9ced6"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#15171c"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Tinta Redup",
+        "canonical": "#59606c"
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Judul halaman di Kepala, satu per halaman." },
-      "title": { "displayName": "Title", "purpose": "Judul kartu data." },
-      "body": { "displayName": "Body", "purpose": "Teks dasar 15px." },
-      "body-sm": { "displayName": "Body kecil", "purpose": "Isi tabel, formulir, menu, tombol." },
-      "label": { "displayName": "Label", "purpose": "Kepala kolom, grup menu, sumber data, legenda, status." },
-      "stat": { "displayName": "Stat", "purpose": "Angka ringkasan tabular." },
-      "mono": { "displayName": "Mono", "purpose": "Chip kode, kolom kode, blok kueri." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Judul halaman di Kepala, satu per halaman."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Judul kartu data."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Teks dasar 15px."
+      },
+      "body-sm": {
+        "displayName": "Body kecil",
+        "purpose": "Isi tabel, formulir, menu, tombol."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Kepala kolom, grup menu, legenda, status."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Angka ringkasan tabular."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Chip kode data."
+      }
     },
     "shadows": [
-      { "name": "kotak", "value": "0 1px 2px rgb(21 23 28 / 0.05)", "purpose": "Kartu data, strip statistik, tombol mengambang di atas peta." }
+      {
+        "name": "kotak",
+        "value": "0 1px 2px rgb(21 23 28 / 0.05)",
+        "purpose": "Kartu data, strip statistik, tombol mengambang di atas peta."
+      }
     ],
     "motion": [
-      { "name": "warna", "value": "transition-colors 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover menu dan tombol." },
-      { "name": "chevron-kueri", "value": "transform rotate(90deg) 150ms", "purpose": "Chevron 'Lihat kueri' saat details dibuka." },
-      { "name": "grafik", "value": "none", "purpose": "Animasi Recharts dimatikan; ikon memuat berhenti pada prefers-reduced-motion." }
+      {
+        "name": "warna",
+        "value": "transition-colors 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover menu dan tombol."
+      },
+      {
+        "name": "grafik",
+        "value": "none",
+        "purpose": "Animasi Recharts dimatikan; ikon memuat berhenti pada prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "lg", "value": "1024px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
     ]
   },
   "components": [
@@ -46,7 +200,7 @@
       "name": "Tombol utama",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Aksi utama formulir (Simpan transaksi, Jalankan).",
+      "description": "Aksi utama formulir (Simpan pengiriman).",
       "html": "<button class=\"ds-btn-primary\">Simpan transaksi</button>",
       "css": ".ds-btn-primary { min-height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--color-aksen, #2453c7); color: #fff; font: 500 14px/1.43 var(--font-geist, Geist, system-ui, sans-serif); cursor: pointer; transition: background-color 150ms; } .ds-btn-primary:hover { background: var(--color-aksen-tua, #1b4099); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-aksen, #2453c7); outline-offset: 2px; }"
     },
@@ -54,8 +208,8 @@
       "name": "Tombol sekunder",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Aksi pendamping bergaris, misalnya Jalankan di konsol.",
-      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Jalankan di konsol <svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14m-5-5 5 5-5 5\"/></svg></a>",
+      "description": "Aksi pendamping bergaris, misalnya Ubah status.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Ubah</button>",
       "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--color-line, #e1e4e9); border-radius: 6px; color: var(--color-ink, #15171c); font: 500 12px/1 var(--font-geist, Geist, system-ui, sans-serif); text-decoration: none; transition: color 150ms, border-color 150ms; } .ds-btn-secondary:hover { border-color: var(--color-aksen, #2453c7); color: var(--color-aksen, #2453c7); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-aksen, #2453c7); outline-offset: 2px; }"
     },
     {
@@ -94,15 +248,15 @@
       "name": "Kartu data",
       "kind": "card",
       "refersTo": "card",
-      "description": "Judul dan tabel di depan; kueri tersimpan di kaki kartu yang tertutup.",
-      "html": "<section class=\"ds-card\"><header><h2>Seluruh bawahan kantor pusat</h2></header><div class=\"ds-card-body\"><table class=\"ds-table\"><thead><tr><th>Kode</th><th>Cabang</th><th class=\"num\">Tingkat</th></tr></thead><tbody><tr><td><span class=\"ds-kode\">CBG001</span></td><td>Cabang Surabaya</td><td class=\"num\">0</td></tr><tr><td><span class=\"ds-kode\">CBG005</span></td><td>Cabang Yogyakarta</td><td class=\"num\">1</td></tr></tbody></table></div><details><summary><span>&#8250; Lihat kueri</span><code>$graphLookup + maxDepth</code></summary><pre>[{ \"$graphLookup\": { ... } }]</pre></details></section>",
+      "description": "Judul dan tabel di depan; tanpa teks kueri.",
+      "html": "<section class=\"ds-card\"><header><h2>Seluruh bawahan kantor pusat</h2></header><div class=\"ds-card-body\"><table class=\"ds-table\"><thead><tr><th>Kode</th><th>Cabang</th><th class=\"num\">Tingkat</th></tr></thead><tbody><tr><td><span class=\"ds-kode\">CBG001</span></td><td>Cabang Surabaya</td><td class=\"num\">0</td></tr><tr><td><span class=\"ds-kode\">CBG005</span></td><td>Cabang Yogyakarta</td><td class=\"num\">1</td></tr></tbody></table></div></section>",
       "css": ".ds-card { border: 1px solid var(--color-line, #e1e4e9); border-radius: 8px; background: var(--color-surface, #fff); box-shadow: 0 1px 2px rgb(21 23 28 / 0.05); font: 14px/1.43 var(--font-geist, Geist, system-ui, sans-serif); color: var(--color-ink, #15171c); } .ds-card header { padding: 16px 20px 0; } .ds-card h2 { margin: 0; font-size: 16px; font-weight: 600; } .ds-card-body { padding: 16px 20px; } .ds-table { width: 100%; border-collapse: collapse; border: 1px solid var(--color-line, #e1e4e9); border-radius: 6px; font-variant-numeric: tabular-nums; } .ds-table th { padding: 8px 12px; background: var(--color-raised, #eff1f4); color: var(--color-muted, #59606c); font-size: 12px; font-weight: 500; text-align: left; border-bottom: 1px solid var(--color-line, #e1e4e9); } .ds-table td { padding: 8px 12px; white-space: nowrap; border-top: 1px solid var(--color-line, #e1e4e9); } .ds-table .num { text-align: right; } .ds-table tbody tr:hover { background: var(--color-bg, #f6f7f9); } .ds-kode { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--color-raised, #eff1f4); font: 12px/1.6 var(--font-geist-mono, 'Geist Mono', ui-monospace, monospace); } .ds-card details { border-top: 1px solid var(--color-line, #e1e4e9); } .ds-card summary { display: flex; gap: 12px; align-items: center; min-height: 40px; padding: 0 20px; list-style: none; cursor: pointer; font-size: 12px; color: var(--color-muted, #59606c); } .ds-card summary:hover { color: var(--color-ink, #15171c); } .ds-card summary code { font-family: var(--font-geist-mono, 'Geist Mono', monospace); } .ds-card pre { margin: 0 20px 16px; padding: 12px; border: 1px solid var(--color-line, #e1e4e9); border-radius: 6px; background: var(--color-bg, #f6f7f9); font: 12px/1.6 var(--font-geist-mono, 'Geist Mono', monospace); }"
     },
     {
       "name": "Kepala halaman",
       "kind": "custom",
-      "description": "Judul halaman dengan sumber data di bawahnya.",
-      "html": "<div class=\"ds-kepala\"><h1>Hierarki cabang</h1><p><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/></svg>MongoDB · KANTOR_CABANG · $graphLookup</p></div>",
+      "description": "Judul halaman dengan keterangan singkat untuk pengguna.",
+      "html": "<div class=\"ds-kepala\"><h1>Hierarki cabang</h1><p>Struktur cabang dari kantor pusat Jakarta sampai cabang di bawahnya.</p></div>",
       "css": ".ds-kepala { padding-bottom: 20px; border-bottom: 1px solid var(--color-line, #e1e4e9); font-family: var(--font-geist, Geist, system-ui, sans-serif); } .ds-kepala h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.33; font-weight: 600; letter-spacing: -0.025em; color: var(--color-ink, #15171c); } .ds-kepala p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--color-muted, #59606c); }"
     },
     {
@@ -115,26 +269,50 @@
   ],
   "narrative": {
     "northStar": "Buku Kerja Ekspedisi",
-    "overview": "Simpul adalah alat kerja harian, bukan halaman pameran. Setiap layar dibuka dengan judul halaman dan sumber datanya, lalu tabel, formulir, atau grafik langsung memenuhi lebar area kerja. Dunia visualnya dingin dan tenang: dasar abu sangat terang, permukaan putih, garis 1px, teks hampir hitam, dan satu biru tua yang hanya muncul untuk aksi, menu aktif, dan seleksi. Kepadatannya setara Linear atau Notion: teks dasar 15px, tabel 14px, label 12px, tanpa ruang kosong dekoratif.\n\nBenang merah antarhalaman adalah chip kode data: setiap kode seperti KRM001 atau CBG003 tampil sebagai chip mono kecil di atas abu `raised`, di tabel, di bagan hierarki, di daftar armada, dan di daftar rute peta. Kueri di balik setiap angka tetap bisa dibuka, tetapi tersimpan di kaki kartu yang tertutup (\"Lihat kueri\"), tidak pernah memimpin.\n\nVisual 3D hanya hidup di halaman peta (`/`) dan memakai palet yang sama dengan token CSS. Halaman lain memakai grafik 2D Recharts tanpa animasi. Ikon dan logo adalah SVG garis milik sendiri.",
+    "overview": "Simpul adalah alat kerja harian, bukan halaman pameran. Setiap layar dibuka dengan judul halaman dan keterangan singkat, lalu tabel, formulir, atau grafik langsung memenuhi lebar area kerja. Dunia visualnya dingin dan tenang: dasar abu sangat terang, permukaan putih, garis 1px, teks hampir hitam, dan satu biru tua yang hanya muncul untuk aksi, menu aktif, dan seleksi. Kepadatannya setara Linear atau Notion: teks dasar 15px, tabel 14px, label 12px, tanpa ruang kosong dekoratif.\n\nBenang merah antarhalaman adalah chip kode data: setiap kode seperti KRM001 atau CBG003 tampil sebagai chip mono kecil di atas abu `raised`, di tabel, di bagan hierarki, di daftar armada, dan di daftar rute peta. Web ini untuk pengguna, bukan developer: tidak ada teks kueri, nama tabel, atau istilah basis data di layar.\n\nVisual 3D hanya hidup di halaman peta (`/`) dan memakai palet yang sama dengan token CSS. Halaman lain memakai grafik 2D Recharts tanpa animasi. Ikon dan logo adalah SVG garis milik sendiri.",
     "keyCharacteristics": [
       "Terang, dingin, padat; tabel dan formulir menjadi pusat.",
       "Satu aksen biru tua; warna status hanya bila bermakna.",
-      "Geist untuk antarmuka, Geist Mono hanya untuk kode, kueri, dan kode data.",
+      "Geist untuk antarmuka, Geist Mono hanya untuk kode data.",
       "Sudut 4–8px, garis 1px, bayangan nyaris tidak terlihat.",
       "Chip kode mono sebagai signature move di semua halaman."
     ],
     "rules": [
-      { "name": "The Satu Suara Rule", "body": "`aksen` hanya untuk aksi, posisi aktif, fokus, dan seleksi. Tidak untuk dekorasi, judul, atau latar besar.", "section": "colors" },
-      { "name": "The Warna Bermakna Rule", "body": "`ok`, `warn`, `bad`, dan `info` hanya muncul ketika membawa arti (status, ambang utilisasi, galat, pemberitahuan), selalu sebagai teks penuh di atas latar warna yang sama pada 10%, ditemani titik 6px.", "section": "colors" },
-      { "name": "The Satu Palet Rule", "body": "Kanvas three.js dan Recharts memakai nilai heksa yang sama dengan token CSS (objek `W` di `components/three/Dunia.tsx`, warna di `BarMini.tsx`). Ubah token, ubah juga cerminnya.", "section": "colors" },
-      { "name": "The Mono Berarti Kode Rule", "body": "Geist Mono hanya untuk kode data, kueri, dan nilai teknis. Label, angka biasa, dan judul tetap Geist.", "section": "typography" },
-      { "name": "The Angka Sejajar Rule", "body": "Sel tabel, `dd`, dan semua angka statistik memakai angka tabular, rata kanan bila kolomnya numerik.", "section": "typography" },
-      { "name": "The Garis Dulu Rule", "body": "Pisahkan dengan garis 1px atau perubahan nada, bukan bayangan. Tidak ada bayangan bertingkat, tidak ada kartu di dalam kartu.", "section": "elevation" }
+      {
+        "name": "The Satu Suara Rule",
+        "body": "`aksen` hanya untuk aksi, posisi aktif, fokus, dan seleksi. Tidak untuk dekorasi, judul, atau latar besar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warna Bermakna Rule",
+        "body": "`ok`, `warn`, `bad`, dan `info` hanya muncul ketika membawa arti (status, ambang utilisasi, galat, pemberitahuan), selalu sebagai teks penuh di atas latar warna yang sama pada 10%, ditemani titik 6px.",
+        "section": "colors"
+      },
+      {
+        "name": "The Satu Palet Rule",
+        "body": "Kanvas three.js dan Recharts memakai nilai heksa yang sama dengan token CSS (objek `W` di `components/three/Dunia.tsx`, warna di `BarMini.tsx`). Ubah token, ubah juga cerminnya.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Berarti Kode Rule",
+        "body": "Geist Mono hanya untuk kode data. Label, angka biasa, dan judul tetap Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Angka Sejajar Rule",
+        "body": "Sel tabel, `dd`, dan semua angka statistik memakai angka tabular, rata kanan bila kolomnya numerik.",
+        "section": "typography"
+      },
+      {
+        "name": "The Garis Dulu Rule",
+        "body": "Pisahkan dengan garis 1px atau perubahan nada, bukan bayangan. Tidak ada bayangan bertingkat, tidak ada kartu di dalam kartu.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do buka setiap halaman dengan `Kepala`: judul 24px dan sumber data (tabel atau collection) di bawahnya.",
+      "Do buka setiap halaman dengan `Kepala`: judul 24px dan keterangan singkat dalam bahasa pengguna.",
       "Do tampilkan setiap kode data `AAA000` sebagai chip Kode mono di atas `raised`, di mana pun ia muncul.",
-      "Do simpan teks kueri di kaki kartu yang tertutup (\"Lihat kueri\"), bukan di badan kartu.",
+      "Don't tampilkan teks kueri, nama tabel/collection, operator basis data, atau pesan error mentah.",
       "Do pakai pil Status untuk nilai status, dengan pemetaan warna yang sudah ada.",
       "Do cerminkan setiap perubahan token di objek `W` three.js dan warna Recharts.",
       "Do pakai ikon dari `Ikon` (garis 24px, stroke 1.75); tambah jalur baru dengan gaya yang sama.",
