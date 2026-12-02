@@ -7,8 +7,8 @@ import type { OrbitControls as Kontrol } from "three-stdlib";
 
 // three.js tidak bisa membaca variabel CSS, jadi palet dari globals.css disalin di sini.
 export const W = {
-    bg: "#faf7f2", surface: "#ffffff", raised: "#f1ece4", line: "#e3dacd", ink: "#1f1a16", muted: "#6b5e52",
-    fox: "#b8440d", foxDeep: "#8f340a", ice: "#1f6f9e", ok: "#2f7d3a", warn: "#a16207", bad: "#c0392b",
+    bg: "#f6f7f9", surface: "#ffffff", raised: "#eff1f4", line: "#e1e4e9", ink: "#15171c", muted: "#59606c",
+    aksen: "#2453c7", aksenTua: "#1b4099", info: "#0d6680", ok: "#1b7a3a", warn: "#9a5b06", bad: "#c02f0c",
 };
 
 // animasi dimatikan untuk pengguna yang memilih "kurangi gerakan" di sistem operasinya
@@ -65,21 +65,21 @@ export function Panggung({ kamera, fov = 35, lebar, tinggi = "h-[420px] sm:h-[52
     const wadah = useRef<HTMLDivElement>(null);
     const [target] = useState(() => new THREE.Vector3(...pusat));
     return (
-        <div ref={wadah} className={`relative overflow-hidden rounded-xl border border-line bg-bg ${tinggi}`}>
+        <div ref={wadah} className={`relative overflow-hidden rounded-kotak border border-line bg-bg ${tinggi}`}>
             <Canvas camera={{ position: kamera, fov }} dpr={[1, 2]} shadows={bayangan} aria-label={label}>
                 <color attach="background" args={[W.bg]} />
                 <fog attach="fog" args={kabut} />
-                {cahaya && <hemisphereLight args={["#fff6ec", "#cfc6ba", 1.3]} />}
-                {cahaya && <directionalLight position={[8, 14, 6]} intensity={1.6} color="#fff1e0" />}
+                {cahaya && <hemisphereLight args={["#ffffff", "#c9ced6", 1.3]} />}
+                {cahaya && <directionalLight position={[8, 14, 6]} intensity={1.6} color="#ffffff" />}
                 <Bingkai lebar={lebar} pusat={target} kontrol={kontrol} />
                 <Wadah value={wadah}>{children}</Wadah>
                 <OrbitControls ref={kontrol} makeDefault enableDamping target={target} maxPolarAngle={maxPolar} minDistance={4} maxDistance={70} />
             </Canvas>
             {hud}
             <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex items-end justify-end gap-2 sm:justify-between">
-                <p className="hidden rounded-md bg-bg/80 px-2 py-1 text-xs text-muted sm:block">{petunjuk ?? "Seret untuk memutar, gulir atau cubit untuk zoom"}</p>
+                <p className="hidden rounded-md bg-surface/90 px-2 py-1 text-xs text-muted sm:block">{petunjuk ?? "Seret untuk memutar, gulir atau cubit untuk zoom"}</p>
                 <button onClick={() => kontrol.current?.reset()}
-                    className="pointer-events-auto min-h-11 rounded-lg border border-line bg-surface px-3 text-xs font-medium hover:border-fox">
+                    className="pointer-events-auto min-h-10 rounded-md border border-line bg-surface px-3 text-xs font-medium shadow-kotak hover:border-aksen">
                     Reset kamera
                 </button>
             </div>
@@ -87,25 +87,3 @@ export function Panggung({ kamera, fov = 35, lebar, tinggi = "h-[420px] sm:h-[52
     );
 }
 
-// Maskot rubah low-poly, menghadap +x. flatShading supaya segi-seginya sama dengan logo.
-export function Rubah({ skala = 1 }: { skala?: number }) {
-    const oranye = <meshStandardMaterial color="#ff7a2f" flatShading />;
-    const krem = <meshStandardMaterial color="#f2e8da" flatShading />;
-    const gelap = <meshStandardMaterial color="#2a1a12" flatShading />;
-    return (
-        <group scale={skala}>
-            <mesh position={[0, 0.55, 0]} scale={[0.75, 0.5, 0.42]}><icosahedronGeometry args={[0.6, 0]} />{oranye}</mesh>
-            <mesh position={[0.5, 0.95, 0]}><icosahedronGeometry args={[0.3, 0]} />{oranye}</mesh>
-            <mesh position={[0.82, 0.88, 0]} rotation-z={-Math.PI / 2}><coneGeometry args={[0.14, 0.36, 4]} />{krem}</mesh>
-            <mesh position={[0.99, 0.88, 0]} rotation-z={-Math.PI / 2}><coneGeometry args={[0.05, 0.06, 4]} />{gelap}</mesh>
-            {[-0.13, 0.13].map((z) => (
-                <mesh key={z} position={[0.45, 1.27, z]}><coneGeometry args={[0.09, 0.26, 4]} />{gelap}</mesh>
-            ))}
-            <mesh position={[-0.62, 0.7, 0]} rotation-z={Math.PI / 2.6}><coneGeometry args={[0.22, 0.8, 5]} />{oranye}</mesh>
-            <mesh position={[-1.02, 0.86, 0]} rotation-z={Math.PI / 2.6}><coneGeometry args={[0.1, 0.22, 5]} />{krem}</mesh>
-            {[[0.25, 0.14], [0.25, -0.14], [-0.25, 0.14], [-0.25, -0.14]].map(([x, z]) => (
-                <mesh key={`${x}${z}`} position={[x, 0.18, z]}><boxGeometry args={[0.1, 0.36, 0.1]} />{gelap}</mesh>
-            ))}
-        </group>
-    );
-}

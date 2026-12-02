@@ -3,6 +3,7 @@ import { runSql } from "@/lib/db/mysql";
 import QueryCard from "@/components/QueryCard";
 import { cobaSql } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";
+import { Kode } from "@/components/DataTable";
 import Kepala from "@/components/Kepala";
 import { BAHAYA, KATEGORI, LAYANAN, PRIORITAS, STATUS } from "@/lib/opsi";
 import { hapusPengiriman, tambahPengiriman, ubahStatus } from "./actions";
@@ -26,7 +27,7 @@ DELETE FROM PENGIRIMAN WHERE id_pengiriman = ?; -- DETAIL_BARANG, FAKTUR, ASURAN
 
 const s = (v: unknown) => String(v ?? "");
 const inp = "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-sm hover:border-muted";
-const tombol = "min-h-11 rounded-lg bg-fox px-4 font-semibold text-bg hover:bg-fox-deep";
+const tombol = "min-h-10 rounded-md bg-aksen px-4 text-sm font-medium text-white hover:bg-aksen-tua";
 
 function F({ label, children }: { label: string; children: React.ReactNode }) {
     return <label className="block space-y-1 text-sm"><span className="text-muted">{label}</span>{children}</label>;
@@ -47,11 +48,11 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
 
     return (
         <>
-            {typeof msg === "string" && <p role="status" className="rounded-lg border border-ice/50 bg-ice/10 p-3 text-sm">{msg}</p>}
+            {typeof msg === "string" && <p role="status" className="rounded-lg border border-info/50 bg-info/10 p-3 text-sm">{msg}</p>}
 
-            <form action={tambahPengiriman} className="space-y-5 rounded-xl border border-line bg-surface p-4 sm:p-5">
+            <form action={tambahPengiriman} className="space-y-5 rounded-kotak border border-line bg-surface p-4 sm:p-5">
                 <div className="space-y-1">
-                    <h2 className="font-display text-lg font-semibold">Pengiriman baru</h2>
+                    <h2 className="text-lg font-semibold">Pengiriman baru</h2>
                     <p className="text-sm text-muted">Satu pengiriman dan satu barang disimpan dalam satu transaksi. Kalau salah satu INSERT gagal, keduanya dibatalkan.</p>
                 </div>
                 <fieldset className="grid gap-3 sm:grid-cols-2">
@@ -93,7 +94,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
                             <thead className="bg-raised text-left text-muted">
                                 <tr>
                                     {["ID", "Pelanggan", "Rute", "Barang", "Status", "Aksi"].map((h) => (
-                                        <th key={h} scope="col" className="whitespace-nowrap px-3 py-2 font-medium">{h}</th>
+                                        <th key={h} scope="col" className={`whitespace-nowrap px-3 py-2 font-medium ${h === "ID" ? "sticky left-0 bg-raised" : ""}`}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -102,9 +103,9 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
                                     <tr><td colSpan={6} className="p-4 text-muted">Belum ada pengiriman. Isi formulir di atas untuk membuat yang pertama.</td></tr>
                                 )}
                                 {list.rows.map((r) => (
-                                    <tr key={s(r.id_pengiriman)} className="hover:bg-raised/60">
-                                        <td className="px-3 py-2 font-mono text-xs">{s(r.id_pengiriman)}</td>
-                                        <td className="px-3 py-2">{s(r.nama_perusahaan)}</td>
+                                    <tr key={s(r.id_pengiriman)} className="hover:bg-bg">
+                                        <td className="sticky left-0 bg-surface px-3 py-2"><Kode k={s(r.id_pengiriman)} /></td>
+                                        <td className="whitespace-nowrap px-3 py-2">{s(r.nama_perusahaan)}</td>
                                         <td className="whitespace-nowrap px-3 py-2">{s(r.asal).replace("Cabang ", "")} → {s(r.tujuan).replace("Cabang ", "")}</td>
                                         <td className="px-3 py-2 tabular-nums">{s(r.jumlah_barang)}</td>
                                         <td className="px-3 py-2">
@@ -114,7 +115,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/transaksi">["se
                                                     className="min-h-11 rounded-lg border border-line bg-bg px-2">
                                                     {STATUS.map((v) => <option key={v}>{v}</option>)}
                                                 </select>
-                                                <button className="min-h-11 rounded-lg border border-line px-3 hover:border-fox">Ubah</button>
+                                                <button className="min-h-11 rounded-lg border border-line px-3 hover:border-aksen">Ubah</button>
                                             </form>
                                         </td>
                                         <td className="px-3 py-2">

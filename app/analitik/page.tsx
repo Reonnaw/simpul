@@ -161,17 +161,17 @@ async function Isi() {
                 query={{ "DETAIL_BARANG ($out)": OUT_REKAP, "PENGIRIMAN ($merge 1)": MERGE_JUMLAH, "FAKTUR ($merge 2)": MERGE_TAGIHAN }}
                 note="Tombol menjalankan ketiga pipeline. Tambah pengiriman di halaman Transaksi lalu jalankan lagi: angka di bawah ikut berubah.">
                 <form action={bangunRingkasan}>
-                    <button className="min-h-11 rounded-lg bg-fox px-4 font-semibold text-bg hover:bg-fox-deep">Bangun ulang ringkasan</button>
+                    <button className="min-h-10 rounded-md bg-aksen px-4 text-sm font-medium text-white hover:bg-aksen-tua">Bangun ulang ringkasan</button>
                 </form>
-                <div className="grid gap-4 xl:grid-cols-2">
+            </QueryCard>
+            <div className="grid gap-4 xl:grid-cols-2">
                     <QueryCard title="Isi REKAP_KATEGORI_BARANG" materi="find()" query="db.REKAP_KATEGORI_BARANG.find().sort({ total_nilai: -1 })"
                         coba={cobaMongo("REKAP_KATEGORI_BARANG", [{ $sort: { total_nilai: -1 } }])}
                         rows={rekap.rows} error={rekap.error} />
                     <QueryCard title="Isi RINGKASAN_PELANGGAN" materi="find()" query="db.RINGKASAN_PELANGGAN.find().sort({ _id: 1 })"
                         coba={cobaMongo("RINGKASAN_PELANGGAN", [{ $sort: { _id: 1 } }])}
                         rows={ringkasan.rows} error={ringkasan.error} />
-                </div>
-            </QueryCard>
+            </div>
 
             {DAFTAR.map((it, i) => (
                 <QueryCard key={it.title} title={it.title} materi={it.materi} query={it.pipeline} coba={cobaMongo(it.coll, it.pipeline)} rows={hasil[i].rows} error={hasil[i].error}>

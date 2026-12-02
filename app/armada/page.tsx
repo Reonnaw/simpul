@@ -5,7 +5,7 @@ import QueryCard, { GagalQuery } from "@/components/QueryCard";
 import { cobaMongo } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
-import TruckScene, { type Util } from "@/components/three/TruckScene";
+import UtilisasiArmada, { type Util } from "@/components/UtilisasiArmada";
 
 const UTIL = [
     { $lookup: { from: "PENGIRIMAN", localField: "_id", foreignField: "id_penugasan", as: "kirim" } },
@@ -25,7 +25,7 @@ async function Isi() {
     const u = await runPipeline("PENUGASAN_ARMADA", UTIL);
     return (
         <>
-            {u.error ? <GagalQuery error={u.error} /> : <TruckScene data={u.rows as Util[]} />}
+            {u.error ? <GagalQuery error={u.error} /> : <UtilisasiArmada data={u.rows as Util[]} />}
             <QueryCard title="Utilisasi per penugasan" materi="$lookup ×3 + $unwind + $divide" query={UTIL} coba={cobaMongo("PENUGASAN_ARMADA", UTIL)} rows={u.rows} error={u.error}
                 note="Empat collection digabung: penugasan, pengiriman, barang, dan kendaraan." />
         </>
@@ -35,9 +35,8 @@ async function Isi() {
 export default function Armada() {
     return (
         <>
-            <Kepala sumber="MongoDB · PENUGASAN_ARMADA, KENDARAAN, DETAIL_BARANG" judul="Seberapa penuh setiap truk?">
-                Isi bak = total berat barang ÷ kapasitas kendaraan. <span className="text-ok">Hijau</span> di bawah 70%,{" "}
-                <span className="text-warn">kuning</span> 70 sampai 90%, <span className="text-bad">merah</span> di atas 90%.
+            <Kepala sumber="MongoDB · PENUGASAN_ARMADA, KENDARAAN, DETAIL_BARANG" judul="Utilisasi armada">
+                Utilisasi = total berat barang ÷ kapasitas kendaraan, per penugasan.
             </Kepala>
             <Suspense fallback={<Memuat apa="data armada" />}><Isi /></Suspense>
         </>

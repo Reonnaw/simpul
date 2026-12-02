@@ -1,60 +1,62 @@
 @import "tailwindcss";
 
-/* Rubah siang: kertas hangat sebagai dasar, oranye rubah untuk momen penting, biru laut untuk data.
-   Semua pasangan teks lolos WCAG AA (>= 4,5:1) di bg, surface, dan raised. */
+/* Sistem informasi kerja: dasar abu dingin yang sangat terang, permukaan putih, satu aksen biru untuk aksi dan menu aktif.
+   Warna status hanya dipakai di tempat yang bermakna. Semua pasangan teks lolos WCAG AA (>= 4,5:1) di bg, surface, dan raised. */
 @theme {
-  --color-bg: #faf7f2;
+  --color-bg: #f6f7f9;
   --color-surface: #ffffff;
-  --color-raised: #f1ece4;
-  --color-line: #e3dacd;
-  --color-ink: #1f1a16;
-  --color-muted: #6b5e52;
-  --color-fox: #b8440d;
-  --color-fox-deep: #8f340a;
-  --color-ice: #1f6f9e;
-  --color-ok: #2f7d3a;
-  --color-warn: #a16207;
-  --color-bad: #c0392b;
+  --color-raised: #eff1f4;
+  --color-line: #e1e4e9;
+  --color-line-strong: #c9ced6;
+  --color-ink: #15171c;
+  --color-muted: #59606c;
+  --color-aksen: #2453c7;
+  --color-aksen-tua: #1b4099;
+  --color-aksen-muda: #e9effc;
+  --color-info: #0d6680;
+  --color-ok: #1b7a3a;
+  --color-warn: #9a5b06;
+  --color-bad: #c02f0c;
 
-  /* rubah pengintip di tepi layar (components/RubahIntip.tsx) */
-  --animate-lompat: lompat 0.5s ease-out;
-  --animate-pusing: pusing 0.9s ease-in-out 2;
-
-  @keyframes lompat {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    40% { transform: translateY(-16px) rotate(-10deg); }
-    70% { transform: translateY(0) rotate(5deg); }
-  }
-
-  @keyframes pusing {
-    0% { transform: rotate(0); }
-    50% { transform: rotate(200deg) scale(0.9); }
-    100% { transform: rotate(360deg); }
-  }
+  --radius-kotak: 8px;
+  --shadow-kotak: 0 1px 2px rgb(21 23 28 / 0.05);
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta);
-  --font-display: var(--font-bricolage);
-  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
 }
 
 :root {
   color-scheme: light;
-  accent-color: var(--color-fox);
+  accent-color: var(--color-aksen);
+  caret-color: var(--color-aksen);
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
+  font-feature-settings: "tnum" 0, "cv11" 1;
 }
 
+/* angka tabel sejajar kolom */
+td, th, dd { font-variant-numeric: tabular-nums; }
+
 :focus-visible {
-  outline: 2px solid var(--color-fox);
+  outline: 2px solid var(--color-aksen);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--color-fox);
-  color: var(--color-bg);
+  background: var(--color-aksen-muda);
+  color: var(--color-ink);
 }
+
+a { text-underline-offset: 3px; }
+
+/* scrollbar tipis bernada palet, terutama untuk tabel lebar dan blok kueri */
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }

@@ -29,7 +29,7 @@ function Roda({ x, z, r = 0.36, lebar = 0.28, putar }: { x: number; z: number; r
 }
 
 // Mobil SUV dalam ukuran meter (panjang 4,4 m), menghadap +z. Skala diatur pemanggil.
-export function Mobil({ warna = W.fox, putar }: { warna?: string; putar?: React.RefObject<THREE.Group[]> }) {
+export function Mobil({ warna = W.aksen, putar }: { warna?: string; putar?: React.RefObject<THREE.Group[]> }) {
     const ref = useRef<THREE.Group>(null);
     useBayangan(ref);
     const cat = <meshPhysicalMaterial color={warna} metalness={0.55} roughness={0.32} clearcoat={1} clearcoatRoughness={0.08} />;
@@ -54,7 +54,7 @@ export function Mobil({ warna = W.fox, putar }: { warna?: string; putar?: React.
 }
 
 // Truk boks pengiriman (panjang 7 m), menghadap +z. Bak berwarna status rute.
-export function TrukBoks({ warna = W.fox }: { warna?: string }) {
+export function TrukBoks({ warna = W.aksen }: { warna?: string }) {
     const ref = useRef<THREE.Group>(null);
     useBayangan(ref);
     return (

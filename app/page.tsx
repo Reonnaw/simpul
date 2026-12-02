@@ -6,6 +6,7 @@ import { cobaMongo } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import Status from "@/components/Status";
+import { Kode } from "@/components/DataTable";
 import MapScene, { type Cabang, type Rute } from "@/components/three/MapScene";
 
 const RUTE = [
@@ -28,16 +29,16 @@ async function Isi() {
 
     return (
         <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 overflow-hidden rounded-kotak border border-line bg-line shadow-kotak sm:grid-cols-4" style={{ gap: 1 }}>
                 {[
                     ["Cabang", cabang.length.toLocaleString("id-ID"), ""],
                     ["Kapasitas gudang", `${totalTon.toLocaleString("id-ID")} t`, ""],
                     ["Pengiriman", totalKirim.toLocaleString("id-ID"), `di ${rows.length} rute`],
                     ["Truk di jalan", jalan.toLocaleString("id-ID"), "rute aktif"],
                 ].map(([k, v, sub], i) => (
-                    <div key={k} className="rounded-xl border border-line bg-surface px-4 py-3">
+                    <div key={k} className="bg-surface px-4 py-3">
                         <dt className="text-xs text-muted">{k}</dt>
-                        <dd className={`font-display text-2xl font-semibold tabular-nums ${i === 3 ? "text-fox" : ""}`}>
+                        <dd className={`mt-0.5 text-xl font-semibold tabular-nums ${i === 3 ? "text-aksen" : ""}`}>
                             {v} {sub && <span className="font-sans text-xs font-normal text-muted">{sub}</span>}
                         </dd>
                     </div>
@@ -47,13 +48,13 @@ async function Isi() {
             <QueryCard title="Rute antarcabang" materi="$group + $addToSet" query={RUTE} coba={cobaMongo("PENGIRIMAN", RUTE)} error={rute.error}
                 note="Pengiriman dikelompokkan per pasangan asal dan tujuan. Status unik tiap rute dikumpulkan dengan $addToSet.">
                 {!rute.error && (
-                    <ul className="divide-y divide-line rounded-lg border border-line">
+                    <ul className="divide-y divide-line rounded-md border border-line">
                         {rows.length === 0 && <li className="p-4 text-sm text-muted">Belum ada pengiriman. Tambahkan dari halaman Transaksi.</li>}
                         {rows.map((r) => (
                             <li key={`${r.asal}-${r.tujuan}`} className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
                                 <div>
                                     <p className="font-medium">{kota.get(r.asal) ?? r.asal} <span className="text-muted">→</span> {kota.get(r.tujuan) ?? r.tujuan}</p>
-                                    <p className="font-mono text-xs text-muted">{r.asal} → {r.tujuan}</p>
+                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted"><Kode k={r.asal} /> → <Kode k={r.tujuan} /></p>
                                 </div>
                                 <p className="text-sm tabular-nums text-muted">{r.jumlah} pengiriman</p>
                                 <div className="flex flex-wrap gap-1 sm:justify-end">{r.status.map((s) => <Status key={s} s={s} />)}</div>
@@ -69,9 +70,9 @@ async function Isi() {
 export default function Peta() {
     return (
         <>
-            <Kepala sumber="MongoDB · KANTOR_CABANG, PENGIRIMAN" judul="Jaringan cabang di Pulau Jawa">
-                Pulau Jawa berelief dengan gunung api di posisi aslinya. Setiap tiang cahaya adalah gudang cabang, setiap jalur adalah rute pengiriman, dan kamu bisa mengemudikan mobil melintasinya. Ikuti rubah ke cabang yang kamu pilih,
-                atau klik sembarang titik di peta untuk menjalankan <code className="font-mono text-sm text-ice">$geoNear</code> dan
+            <Kepala sumber="MongoDB · KANTOR_CABANG, PENGIRIMAN" judul="Peta jaringan cabang">
+                Setiap tiang adalah gudang cabang dan setiap jalur adalah rute pengiriman. Klik tiang untuk detail cabang,
+                atau klik sembarang titik di peta untuk menjalankan <code className="font-mono text-sm text-info">$geoNear</code> dan
                 menemukan cabang terdekat.
             </Kepala>
             <Suspense fallback={<Memuat apa="peta jaringan" />}><Isi /></Suspense>

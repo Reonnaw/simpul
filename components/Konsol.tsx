@@ -12,7 +12,7 @@ type Hasil =
     | { mode: "sql"; hasil: HasilSql[]; perintah: string[]; error?: string }
     | { mode: "mongo"; rows: Record<string, unknown>[]; total: number; error?: string };
 
-const KARTU = "rounded-xl border border-line bg-surface p-4 sm:p-5";
+const KARTU = "rounded-kotak border border-line bg-surface p-4 sm:p-5";
 const inp = "min-h-11 rounded-lg border border-line bg-bg px-3 text-sm hover:border-muted";
 
 function Terpotong({ total }: { total: number }) {
@@ -58,7 +58,7 @@ export default function Konsol({ tabel, koleksi, awal }: Props) {
                     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Pilih database">
                         {([["sql", "SQL · MySQL"], ["mongo", "MongoDB · aggregate"]] as const).map(([m, label]) => (
                             <button key={m} aria-pressed={mode === m} onClick={() => { setMode(m); setHasil(null); }}
-                                className={`min-h-11 rounded-lg border px-3 text-sm ${mode === m ? "border-fox bg-raised font-semibold" : "border-line text-muted hover:text-ink"}`}>
+                                className={`min-h-11 rounded-lg border px-3 text-sm ${mode === m ? "border-aksen bg-aksen-muda font-medium text-aksen-tua" : "border-line text-muted hover:text-ink"}`}>
                                 {label}
                             </button>
                         ))}
@@ -87,7 +87,7 @@ export default function Konsol({ tabel, koleksi, awal }: Props) {
 
                     <div className="flex flex-wrap items-center gap-3">
                         <button onClick={() => jalankan()} disabled={memuat}
-                            className="min-h-11 rounded-lg bg-fox px-4 font-semibold text-bg hover:bg-fox-deep disabled:opacity-60">
+                            className="min-h-10 rounded-md bg-aksen px-4 text-sm font-medium text-white hover:bg-aksen-tua disabled:opacity-60">
                             {memuat ? "Menjalankan…" : "Jalankan"}
                         </button>
                         <span className="text-xs text-muted">Ctrl + Enter</span>
@@ -100,7 +100,7 @@ export default function Konsol({ tabel, koleksi, awal }: Props) {
                 </section>
 
                 <aside className={`${KARTU} space-y-2`}>
-                    <h2 className="font-display font-semibold">{mode === "sql" ? "Tabel" : "Collection"}</h2>
+                    <h2 className="font-semibold">{mode === "sql" ? "Tabel" : "Collection"}</h2>
                     {daftar.length === 0 && <p className="text-sm text-muted">Daftar tidak bisa dimuat.</p>}
                     <ul className="flex flex-wrap gap-1 lg:flex-col">
                         {daftar.map((t) => (
@@ -120,7 +120,7 @@ export default function Konsol({ tabel, koleksi, awal }: Props) {
                 {hasil?.error && <GagalQuery error={hasil.error} />}
                 {hasil?.mode === "sql" && hasil.hasil.map((h, i) => (
                     <section key={i} className={`${KARTU} space-y-3`}>
-                        <pre className="max-h-32 overflow-auto font-mono text-xs text-ice">{h.sql}</pre>
+                        <pre className="max-h-32 overflow-auto font-mono text-xs text-info">{h.sql}</pre>
                         {h.error ? <GagalQuery error={h.error} />
                             : h.rows ? <>
                                 {h.tabel && h.pk && h.rows.length
@@ -132,7 +132,7 @@ export default function Konsol({ tabel, koleksi, awal }: Props) {
                     </section>
                 ))}
                 {hasil?.mode === "sql" && hasil.hasil.some((h) => h.affectedRows !== undefined) && (
-                    <p className="rounded-lg border border-ice/40 bg-ice/10 p-3 text-sm">
+                    <p className="rounded-lg border border-info/40 bg-info/10 p-3 text-sm">
                         Semua perintah di atas sudah di-<b>ROLLBACK</b>. Data asli tidak berubah, coba jalankan SELECT lagi untuk memastikan.
                     </p>
                 )}

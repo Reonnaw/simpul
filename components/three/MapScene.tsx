@@ -6,7 +6,8 @@ import * as THREE from "three";
 import { cariTerdekat } from "@/app/actions";
 import Status from "@/components/Status";
 import { GagalQuery } from "@/components/QueryCard";
-import { Label, Panggung, Rubah, useGerak, W } from "./Dunia";
+import { Label, Panggung, useGerak, W } from "./Dunia";
+import Ikon, { type NamaIkon } from "../Ikon";
 import { cariJalan, diTanah, keLngLat, Pulau, S, tanahY, useMedan, type Medan } from "./Pulau";
 import { Kemudi, TrukBoks, type Arah, type Tombol } from "./Mobil";
 
@@ -21,10 +22,10 @@ type Jenis = "jalan" | "tunggu" | "selesai";
 const tinggi = (ton: number) => 0.4 + ton / 350;
 const jenisRute = (status: string[]): Jenis =>
     status.some((s) => s === "Dalam Perjalanan" || s === "Transit") ? "jalan" : status.includes("Menunggu Penjadwalan") ? "tunggu" : "selesai";
-// di atas peta OSM yang terang, biru es dan abu muda tenggelam; dipakai versi yang lebih pekat
-const WARNA_RUTE: Record<Jenis, string> = { jalan: W.fox, tunggu: "#5b5048", selesai: "#2563a8" };
-const KARTU = "space-y-3 rounded-xl border border-line bg-surface p-4";
-const KACA = "rounded-lg border border-line/70 bg-bg/75 backdrop-blur-md";
+// warna dibuat pekat agar tetap terbaca di atas peta OSM yang terang
+const WARNA_RUTE: Record<Jenis, string> = { jalan: W.aksen, tunggu: "#4b5260", selesai: W.ok };
+const KARTU = "space-y-3 rounded-kotak border border-line bg-surface p-4";
+const KACA = "rounded-md border border-line bg-surface/95 shadow-kotak";
 const TOMBOL: Record<string, Arah> = {
     w: "maju", arrowup: "maju", s: "mundur", arrowdown: "mundur", a: "kiri", arrowleft: "kiri", d: "kanan", arrowright: "kanan",
 };
@@ -35,7 +36,7 @@ function Gudang({ c, terpilih, jarak, pusat, onPilih }: { c: Cabang; terpilih: b
     const [hover, setHover] = useState(false);
     useCursor(hover);
     const h = tinggi(c.kapasitas_gudang_ton);
-    const warna = dekat ? W.fox : pusat ? W.ink : W.ice;
+    const warna = dekat ? W.aksen : pusat ? W.ink : W.info;
     const sorot = hover || terpilih;
     return (
         <group position={diTanah(...c.lokasi.coordinates)}
@@ -63,13 +64,13 @@ function Gudang({ c, terpilih, jarak, pusat, onPilih }: { c: Cabang; terpilih: b
             {terpilih && (
                 <mesh rotation-x={-Math.PI / 2} position-y={0.02}>
                     <ringGeometry args={[0.32, 0.4, 48]} />
-                    <meshBasicMaterial color={W.fox} toneMapped={false} />
+                    <meshBasicMaterial color={W.aksen} toneMapped={false} />
                 </mesh>
             )}
             <Label position={[0, h + 0.4, 0]}>
-                <div className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium backdrop-blur-sm ${terpilih ? "border-fox bg-bg/90 text-fox" : "border-line/70 bg-bg/70 text-ink"}`}>
+                <div className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium backdrop-blur-sm ${terpilih ? "border-aksen bg-bg/90 text-aksen" : "border-line/70 bg-bg/70 text-ink"}`}>
                     {c.kota}
-                    {dekat && <span className="ml-1.5 text-fox">{jarak.toLocaleString("id-ID")} km</span>}
+                    {dekat && <span className="ml-1.5 text-aksen">{jarak.toLocaleString("id-ID")} km</span>}
                     {!dekat && sorot && <span className="ml-1.5 text-muted">{c.kapasitas_gudang_ton} t</span>}
                 </div>
             </Label>
@@ -108,27 +109,9 @@ function Jalan({ r, a, b, mulai, gerak, medan }: { r: Rute; a: THREE.Vector3; b:
         <>
             <Line points={garis} color={WARNA_RUTE[jenis]} lineWidth={jenis === "jalan" ? 3.5 : 2.5} dashed={jenis === "tunggu"} dashSize={0.15} gapSize={0.12}
                 transparent opacity={jenis === "selesai" ? 0.8 : 1} />
-            {jenis === "jalan" && <Truk kurva={kurva} mulai={mulai} gerak={gerak} warna={W.fox} />}
+            {jenis === "jalan" && <Truk kurva={kurva} mulai={mulai} gerak={gerak} warna={W.aksen} />}
         </>
     );
-}
-
-// Rubah melompat ke cabang yang dipilih, jadi mata ikut ke tempat yang sedang dibahas.
-function RubahPemandu({ tujuan, gerak }: { tujuan: THREE.Vector3; gerak: boolean }) {
-    const ref = useRef<THREE.Group>(null);
-    useFrame(({ clock }, dt) => {
-        const g = ref.current;
-        if (!g) return;
-        const p = g.position;
-        const k = gerak ? 1 - Math.exp(-dt * 3) : 1;
-        const dx = tujuan.x - p.x, dz = tujuan.z - p.z;
-        const sisa = Math.hypot(dx, dz);
-        if (sisa > 0.05) g.rotation.y = Math.atan2(-dz, dx);
-        p.x += dx * k;
-        p.z += dz * k;
-        p.y = tanahY(p.x, p.z) + (gerak && sisa > 0.05 ? Math.abs(Math.sin(clock.elapsedTime * 12)) * 0.2 : 0);
-    });
-    return <group ref={ref} position={tujuan}><Rubah skala={0.4} /></group>;
 }
 
 function Garis({ warna, putus }: { warna: string; putus?: boolean }) {
@@ -156,10 +139,6 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
     const pusat = cabang.find((c) => !c.id_cabang_induk) ?? cabang[0];
     const jarak = new Map(hasil?.rows.map((r) => [r._id, r.jarak_km]));
     const terpilih = pilih ? byId.get(pilih) : undefined;
-    const posRubah = useMemo(() => {
-        const p = pos.get(pilih ?? pusat?._id ?? "");
-        return p ? p.clone().add(new THREE.Vector3(0.45, 0, 0.3)) : new THREE.Vector3();
-    }, [pos, pilih, pusat]);
 
     // $geoNear dijalankan ulang saat titik atau radius berubah (radius ditunda 250 ms selama slider digeser)
     useEffect(() => {
@@ -212,25 +191,25 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
     const ruteCabang = (id: string) => rute.filter((r) => r.asal === id || r.tujuan === id);
 
     const mulaiMobil = (pos.get(pusat?._id ?? "") ?? new THREE.Vector3()).clone().add(new THREE.Vector3(0, 0, 0.25));
-    const pad = (arah: Arah, label: string, isi: string) => (
-        <button aria-label={label} className={`pointer-events-auto grid size-12 place-items-center text-lg ${KACA} active:border-fox active:text-fox`}
+    const pad = (arah: Arah, label: string, ikon: NamaIkon) => (
+        <button aria-label={label} className={`pointer-events-auto grid size-12 place-items-center ${KACA} active:border-aksen active:text-aksen`}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); tombol.current.add(arah); }}
             onPointerUp={() => tombol.current.delete(arah)} onPointerCancel={() => tombol.current.delete(arah)}
-            onContextMenu={(e) => e.preventDefault()}>{isi}</button>
+            onContextMenu={(e) => e.preventDefault()}><Ikon nama={ikon} className="size-5" /></button>
     );
 
     const hud = (
         <>
             <div className={`pointer-events-none absolute left-3 top-3 z-20 hidden space-y-1.5 p-3 text-xs text-muted sm:block ${KACA}`}>
                 <p className="font-medium text-ink">Rute pengiriman</p>
-                <p className="flex items-center gap-2"><Garis warna={W.fox} />Dalam perjalanan / transit</p>
+                <p className="flex items-center gap-2"><Garis warna={W.aksen} />Dalam perjalanan / transit</p>
                 <p className="flex items-center gap-2"><Garis warna={WARNA_RUTE.selesai} />Sudah terkirim</p>
                 <p className="flex items-center gap-2"><Garis warna={WARNA_RUTE.tunggu} putus />Menunggu penjadwalan</p>
-                <p className="pt-1">Tinggi tiang cahaya = kapasitas gudang</p>
+                <p className="pt-1">Tinggi tiang = kapasitas gudang</p>
             </div>
             <div className="absolute right-3 top-3 z-20 flex flex-col items-end gap-2">
                 <button onClick={() => setKemudi((k) => !k)} aria-pressed={kemudi}
-                    className={`min-h-11 rounded-lg px-3 text-sm font-medium ${kemudi ? "bg-fox text-bg" : `${KACA} text-ink hover:border-fox`}`}>
+                    className={`min-h-11 rounded-lg px-3 text-sm font-medium ${kemudi ? "bg-aksen text-white" : `${KACA} text-ink hover:border-aksen`}`}>
                     {kemudi ? "Keluar dari mobil" : "Kemudikan mobil"}
                 </button>
                 {kemudi && <p ref={info} aria-live="off" className={`px-2 py-1 font-mono text-xs tabular-nums text-ink ${KACA}`}>—</p>}
@@ -244,8 +223,8 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                 <div className="pointer-events-none absolute inset-x-0 bottom-28 sm:bottom-16 z-20 flex flex-col items-center gap-2">
                     <p className={`hidden px-2 py-1 text-xs text-muted sm:block ${KACA}`}>W A S D atau tombol panah · Esc untuk keluar</p>
                     <div className="grid grid-cols-3 gap-1.5 select-none">
-                        <span />{pad("maju", "Maju", "▲")}<span />
-                        {pad("kiri", "Belok kiri", "◀")}{pad("mundur", "Mundur", "▼")}{pad("kanan", "Belok kanan", "▶")}
+                        <span />{pad("maju", "Maju", "atas")}<span />
+                        {pad("kiri", "Belok kiri", "kiri")}{pad("mundur", "Mundur", "bawah")}{pad("kanan", "Belok kanan", "kanan")}
                     </div>
                 </div>
             )}
@@ -257,7 +236,7 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
             <Panggung kamera={[0, 17, 15]} fov={32} lebar={30} label="Peta 3D jaringan cabang di Pulau Jawa"
                 tinggi="h-[440px] sm:h-[540px] lg:h-[620px]" cahaya={false} bayangan kabut={["#dce8ee", 50, 120]} hud={hud}
                 petunjuk={kemudi ? "Mobil berhenti di bibir pantai. Klik peta tetap mencari cabang terdekat."
-                    : "Klik tiang cahaya untuk detail cabang. Klik daratan atau laut untuk mencari cabang terdekat."}>
+                    : "Klik tiang untuk detail cabang. Klik daratan atau laut untuk mencari cabang terdekat."}>
                 <Pulau medan={medan} onKlik={klikPeta} />
                 {cabang.map((c) => (
                     <Gudang key={c._id} c={c} terpilih={pilih === c._id} jarak={jarak.get(c._id)} pusat={c._id === pusat?._id}
@@ -267,28 +246,27 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                     const a = pos.get(r.asal), b = pos.get(r.tujuan);
                     return a && b ? <Jalan key={`${r.asal}-${r.tujuan}`} r={r} a={a} b={b} mulai={i / rute.length} gerak={gerak} medan={medan} /> : null;
                 })}
-                {pusat && <RubahPemandu tujuan={posRubah} gerak={gerak} />}
                 {kemudi && <Kemudi mulai={mulaiMobil} tombol={tombol} gerak={gerak} onInfo={(t) => { if (info.current) info.current.textContent = t; }} />}
                 {titik && (
                     <group position={titik}>
                         <mesh position-y={0.32} rotation-x={Math.PI} castShadow>
                             <coneGeometry args={[0.1, 0.32, 16]} />
-                            <meshStandardMaterial color={W.ice} emissive={W.ice} emissiveIntensity={1.2} toneMapped={false} />
+                            <meshStandardMaterial color={W.info} emissive={W.info} emissiveIntensity={1.2} toneMapped={false} />
                         </mesh>
                         {/* pagar radius: dinding tembus pandang supaya jangkauan terbaca walau tertutup gunung */}
                         <mesh position-y={0.6 - titik.y}>
                             <cylinderGeometry args={[r3d, r3d, 1.2, 128, 1, true]} />
-                            <meshBasicMaterial color={W.ice} transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
+                            <meshBasicMaterial color={W.info} transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
                         </mesh>
                         <mesh rotation-x={-Math.PI / 2} position-y={0.02 - titik.y} renderOrder={2}>
                             <ringGeometry args={[r3d - 0.05, r3d, 128]} />
-                            <meshBasicMaterial color={W.ice} transparent opacity={0.9} depthTest={false} />
+                            <meshBasicMaterial color={W.info} transparent opacity={0.9} depthTest={false} />
                         </mesh>
                     </group>
                 )}
                 {titik && hasil?.rows.map((h) => {
                     const p = pos.get(h._id);
-                    return p && <Line key={h._id} points={[titik.clone().setY(titik.y + 0.4), p.clone().setY(p.y + 0.4)]} color={W.fox} lineWidth={1.5} dashed dashSize={0.2} gapSize={0.15} />;
+                    return p && <Line key={h._id} points={[titik.clone().setY(titik.y + 0.4), p.clone().setY(p.y + 0.4)]} color={W.aksen} lineWidth={1.5} dashed dashSize={0.2} gapSize={0.15} />;
                 })}
             </Panggung>
 
@@ -296,18 +274,18 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                 <section className={KARTU}>
                     <label className="block space-y-2">
                         <span className="flex items-baseline justify-between text-sm">
-                            <span>Radius pencarian <code className="font-mono text-xs text-ice">$geoNear</code></span>
+                            <span>Radius pencarian <code className="font-mono text-xs text-info">$geoNear</code></span>
                             <b className="tabular-nums">{radius} km</b>
                         </span>
                         <input type="range" min={50} max={1000} step={50} value={radius} onChange={(e) => setRadius(Number(e.target.value))}
                             className="h-11 w-full cursor-pointer" />
                     </label>
 
-                    {!titik && <p className="text-sm text-muted">Klik daratan atau laut di peta. Lingkaran biru es menunjukkan jangkauan radius.</p>}
+                    {!titik && <p className="text-sm text-muted">Klik daratan atau laut di peta. Lingkaran menunjukkan jangkauan radius.</p>}
                     {titik && (
                         <div aria-live="polite" className="space-y-2">
                             <div className="flex items-start justify-between gap-2">
-                                <h3 className="font-display font-semibold">Cabang terdekat</h3>
+                                <h3 className="font-semibold">Cabang terdekat</h3>
                                 <button onClick={hapusTitik} className="-mr-1 -mt-1 min-h-11 rounded-lg px-2 text-xs text-muted hover:text-ink">Hapus titik</button>
                             </div>
                             <p className="text-xs text-muted">dari {Math.abs(lat).toFixed(2)}° LS, {lng.toFixed(2)}° BT</p>
@@ -321,7 +299,7 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                                     <li key={h._id}>
                                         <button onClick={() => setPilih(h._id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-sm hover:bg-raised">
                                             <span>{byId.get(h._id)?.kota ?? h.nama_cabang}</span>
-                                            <span className="tabular-nums text-fox">{h.jarak_km.toLocaleString("id-ID")} km</span>
+                                            <span className="tabular-nums text-aksen">{h.jarak_km.toLocaleString("id-ID")} km</span>
                                         </button>
                                     </li>
                                 ))}
@@ -330,18 +308,18 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                     )}
                 </section>
 
-                <section className={`${KARTU} ${terpilih ? "border-fox/50" : ""}`}>
+                <section className={`${KARTU} ${terpilih ? "border-aksen/50" : ""}`}>
                     {!terpilih && (
                         <div className="space-y-1">
-                            <h3 className="font-display font-semibold">Detail cabang</h3>
-                            <p className="text-sm text-muted">Pilih menara di peta atau nama cabang di daftar. Rubah akan melompat ke sana.</p>
+                            <h3 className="font-semibold">Detail cabang</h3>
+                            <p className="text-sm text-muted">Pilih tiang di peta atau nama cabang di daftar.</p>
                         </div>
                     )}
                     {terpilih && (
                         <div className="space-y-3">
                             <div className="flex items-start justify-between gap-2">
                                 <div>
-                                    <h3 className="font-display text-lg font-semibold">{terpilih.nama_cabang}</h3>
+                                    <h3 className="text-lg font-semibold">{terpilih.nama_cabang}</h3>
                                     <p className="text-xs text-muted"><span className="font-mono">{terpilih._id}</span> · {terpilih.kota}</p>
                                 </div>
                                 <button onClick={() => setPilih(null)} className="-mr-1 -mt-1 min-h-11 rounded-lg px-2 text-xs text-muted hover:text-ink">Tutup</button>
@@ -370,11 +348,11 @@ export default function MapScene({ cabang, rute }: { cabang: Cabang[]; rute: Rut
                         <button key={c._id} onClick={() => setPilih((p) => (p === c._id ? null : c._id))} aria-pressed={pilih === c._id}
                             className={`block min-h-11 w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-raised ${pilih === c._id ? "bg-raised" : ""}`}>
                             <span className="flex justify-between gap-2">
-                                <span className={pilih === c._id ? "font-semibold text-fox" : ""}>{c.kota}</span>
+                                <span className={pilih === c._id ? "font-semibold text-aksen" : ""}>{c.kota}</span>
                                 <span className="tabular-nums text-muted">{c.kapasitas_gudang_ton} t</span>
                             </span>
                             <span className="mt-1 block h-1 rounded-full bg-line">
-                                <span className="block h-1 rounded-full bg-ice" style={{ width: `${(c.kapasitas_gudang_ton / maxTon) * 100}%` }} />
+                                <span className="block h-1 rounded-full bg-muted" style={{ width: `${(c.kapasitas_gudang_ton / maxTon) * 100}%` }} />
                             </span>
                         </button>
                     ))}

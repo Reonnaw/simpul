@@ -1,0 +1,55 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Two audiences, served equally:
+
+- Staf operasional perusahaan ekspedisi: mencatat dan memantau pengiriman, armada, cabang, faktur, dan asuransi dalam kerja harian.
+- Dosen dan penguji mata kuliah Basis Data: menilai aplikasi saat presentasi (luring 11 Desember 2026, daring 18 Desember 2026), membuka halaman dan memeriksa bahwa data benar-benar berasal dari MySQL dan MongoDB.
+
+Versi 2 akan menambah peran pelanggan (portal pelanggan); belum ada di aplikasi saat ini.
+
+## Product Purpose
+
+Simpul — SIM-LOG 3D adalah Sistem Informasi Manajemen Logistik dan Rantai Pasok untuk satu perusahaan ekspedisi dengan tujuh kantor cabang di Jawa (kantor pusat Jakarta). Aplikasi menyatukan pengiriman beserta barangnya, armada, pengemudi, cabang, rute transit, faktur, dan asuransi. Sukses berarti data operasional dapat dicatat dan dibaca dengan cepat, dan setiap angka di layar berasal dari database nyata.
+
+## Positioning
+
+Aplikasi ini memakai dua basis data sesuai kekuatannya (polyglot persistence): MySQL (TiDB Cloud) untuk transaksi yang menuntut integritas, MongoDB (Atlas) untuk lokasi GeoJSON, hierarki cabang, log, dan analitik aggregation pipeline. Tampilan harus terasa seperti sistem informasi biasa; bagian basis data bekerja di belakang layar.
+
+## Operating Context
+
+- Dibuka di laptop dan ponsel; saat presentasi diproyeksikan di kelas dengan zoom peramban 125%.
+- Seluruh teks antarmuka berbahasa Indonesia.
+- Data contoh: 7 cabang (Surabaya, Semarang, Jakarta, Bandung, Yogyakarta, Malang, Kediri), pelanggan korporat, truk, pengemudi, pengiriman berkode KRM001 dan seterusnya.
+
+## Capabilities and Constraints
+
+- Halaman yang ada: Peta (cabang terdekat, rute), Hierarki cabang, Armada (utilisasi truk), Transaksi (CRUD pengiriman dengan transaksi MySQL), Laporan SQL, MongoDB (pencarian, explain, log), Analitik (25 pipeline), Normalisasi, Konsol query.
+- Data dan struktur database tidak berubah karena desain; yang diubah hanya tampilan.
+- Fitur baru apa pun harus ditanyakan ke pemilik dulu sebelum ditambahkan.
+- Query Inspector (teks kueri di balik setiap kartu) tetap tersedia tetapi tidak menjadi pusat perhatian.
+- Stack: Next.js 16 (App Router), React 19, Tailwind CSS 4, Three.js, Recharts; deploy ke Vercel region sin1.
+
+## Brand Commitments
+
+- Nama: Simpul — SIM-LOG 3D.
+- Tampilan dipilih pemilik (2 Desember 2026): sistem informasi standar, dasbor kerja yang rapi dan padat seperti Linear atau Notion; terang; tabel dan formulir menjadi pusat. Visual 3D hanya dipertahankan di satu halaman (peta); halaman lain memakai grafik 2D biasa. Rubah yang mengintip dihapus.
+
+## Evidence on Hand
+
+- Data nyata di database simlog_db (MySQL dan MongoDB); laporan proyek di `Downloads\final projek basdat v2.docx`.
+- Tidak ada testimoni, klien nyata, atau angka bisnis di luar data contoh; jangan dibuat-buat.
+
+## Product Principles
+
+1. Data dulu: tabel, angka, dan formulir menjadi pusat setiap halaman.
+2. Terasa seperti sistem informasi biasa yang dipakai sehari-hari, bukan halaman demo.
+3. Tidak ada yang ditambahkan tanpa persetujuan pemilik.
+4. Setiap angka tetap dapat ditelusuri ke kuerinya bila diminta.

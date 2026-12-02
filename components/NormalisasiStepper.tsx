@@ -44,13 +44,13 @@ export default function NormalisasiStepper() {
     const [i, setI] = useState(0);
     const l = LANGKAH[i];
     return (
-        <section className="space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+        <section className="space-y-4 rounded-kotak border border-line bg-surface p-4 sm:p-5">
             <ol className="flex flex-wrap gap-2">
                 {LANGKAH.map((x, j) => (
                     <li key={x.nama}>
                         <button aria-pressed={i === j} onClick={() => setI(j)}
-                            className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm ${i === j ? "border-fox bg-raised font-semibold" : "border-line text-muted hover:text-ink"}`}>
-                            <span className={`grid size-6 place-items-center rounded-md text-xs ${i === j ? "bg-fox text-bg" : "bg-raised"}`}>{j + 1}</span>
+                            className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm ${i === j ? "border-aksen bg-aksen-muda font-medium text-aksen-tua" : "border-line text-muted hover:text-ink"}`}>
+                            <span className={`grid size-6 place-items-center rounded-md text-xs ${i === j ? "bg-aksen text-white" : "bg-raised"}`}>{j + 1}</span>
                             {x.nama}
                         </button>
                     </li>
@@ -64,7 +64,7 @@ export default function NormalisasiStepper() {
                         <div className="flex flex-wrap gap-1">
                             {t.k.map((k) => (
                                 <span key={k} className={`rounded-md px-1.5 py-0.5 font-mono text-xs ${
-                                    k.startsWith("#") ? "bg-fox/15 text-fox underline underline-offset-2" : k.endsWith("→") ? "bg-ice/15 text-ice" : "bg-raised"}`}>
+                                    k.startsWith("#") ? "bg-aksen/15 text-aksen underline underline-offset-2" : k.endsWith("→") ? "bg-info/15 text-info" : "bg-raised"}`}>
                                     {k.replace("#", "")}
                                 </span>
                             ))}
@@ -73,8 +73,8 @@ export default function NormalisasiStepper() {
                 ))}
             </div>
             <p className="text-xs text-muted">
-                <span className="text-fox underline underline-offset-2">Oranye bergaris bawah</span> = PRIMARY KEY,{" "}
-                <span className="text-ice">biru es dengan →</span> = FOREIGN KEY.
+                <span className="text-aksen underline underline-offset-2">Biru bergaris bawah</span> = PRIMARY KEY,{" "}
+                <span className="text-info">hijau toska dengan →</span> = FOREIGN KEY.
             </p>
         </section>
     );

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Document, Sort } from "mongodb";
 import { getDb, plain } from "@/lib/db/mongo";
+import DataTable from "@/components/DataTable";
 import QueryCard from "@/components/QueryCard";
 import { cobaMongo } from "@/lib/konsol";
 import Memuat from "@/components/Memuat";
@@ -50,9 +51,9 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
 
     return (
         <>
-            <form className="space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+            <form className="space-y-4 rounded-kotak border border-line bg-surface p-4 sm:p-5">
                 <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
-                    <legend className="mb-1 text-sm text-muted">Kategori <code className="font-mono text-xs text-ice">$in</code></legend>
+                    <legend className="mb-1 text-sm text-muted">Kategori <code className="font-mono text-xs text-info">$in</code></legend>
                     {KATEGORI.map((k) => (
                         <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
                             <input type="checkbox" name="kategori" value={k} defaultChecked={kat.includes(k)} className="size-4" /> {k}
@@ -60,13 +61,13 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
                     ))}
                 </fieldset>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="space-y-1 text-sm"><span className="block text-muted">Nilai min <code className="font-mono text-xs text-ice">$gte</code></span>
+                    <label className="space-y-1 text-sm"><span className="block text-muted">Nilai min <code className="font-mono text-xs text-info">$gte</code></span>
                         <input name="min" type="number" defaultValue={min} className={inp} /></label>
-                    <label className="space-y-1 text-sm"><span className="block text-muted">Nilai max <code className="font-mono text-xs text-ice">$lte</code></span>
+                    <label className="space-y-1 text-sm"><span className="block text-muted">Nilai max <code className="font-mono text-xs text-info">$lte</code></span>
                         <input name="max" type="number" defaultValue={max} className={inp} /></label>
-                    <label className="space-y-1 text-sm"><span className="block text-muted">Cari deskripsi <code className="font-mono text-xs text-ice">$regex</code></span>
+                    <label className="space-y-1 text-sm"><span className="block text-muted">Cari deskripsi <code className="font-mono text-xs text-info">$regex</code></span>
                         <input name="q" maxLength={50} defaultValue={q} className={inp} placeholder="misal: laptop" /></label>
-                    <label className="space-y-1 text-sm"><span className="block text-muted">Urutkan <code className="font-mono text-xs text-ice">sort()</code></span>
+                    <label className="space-y-1 text-sm"><span className="block text-muted">Urutkan <code className="font-mono text-xs text-info">sort()</code></span>
                         <select name="urut" defaultValue={urutKey} className={inp}>
                             <option value="nilai">Nilai terbesar</option>
                             <option value="berat">Terberat</option>
@@ -77,13 +78,13 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                     <div className="flex flex-wrap gap-x-5">
                         <label className="flex min-h-11 items-center gap-2 text-sm">
-                            <input type="checkbox" name="b3" defaultChecked={b3} className="size-4" /> Hanya barang B3 <code className="font-mono text-xs text-ice">$ne</code>
+                            <input type="checkbox" name="b3" defaultChecked={b3} className="size-4" /> Hanya barang B3 <code className="font-mono text-xs text-info">$ne</code>
                         </label>
                         <label className="flex min-h-11 items-center gap-2 text-sm">
-                            <input type="checkbox" name="catatan" defaultChecked={catatan} className="size-4" /> Punya catatan <code className="font-mono text-xs text-ice">$exists</code>
+                            <input type="checkbox" name="catatan" defaultChecked={catatan} className="size-4" /> Punya catatan <code className="font-mono text-xs text-info">$exists</code>
                         </label>
                     </div>
-                    <button className="min-h-11 rounded-lg bg-fox px-5 font-semibold text-bg hover:bg-fox-deep">Cari barang</button>
+                    <button className="min-h-10 rounded-md bg-aksen px-5 text-sm font-medium text-white hover:bg-aksen-tua">Cari barang</button>
                 </div>
             </form>
 
@@ -101,12 +102,13 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
                 materi="createIndex · explain()"
                 note="IXSCAN berarti memakai index, COLLSCAN berarti memindai seluruh collection."
                 query={`db.KENDARAAN.find({ plat_nomor: "L 9123 UA" }).explain("queryPlanner")\ndb.KENDARAAN.find({ merek_kendaraan: "Hino 500" }).explain("queryPlanner")\ndb.KENDARAAN.getIndexes()`}
-                rows={[
+            >
+                <DataTable mono={["query", "index_tersedia", "rencana"]} rows={[
                     { query: '{ plat_nomor: "L 9123 UA" }', index_tersedia: "plat_nomor_1 (unique)", rencana: rencana(exIndex) },
                     { query: '{ merek_kendaraan: "Hino 500" }', index_tersedia: "tidak ada", rencana: rencana(exTanpa) },
                     ...plain(indexes).map((ix) => ({ query: "getIndexes()", index_tersedia: ix.name, rencana: JSON.stringify(ix.key) })),
-                ]}
-            />
+                ]} />
+            </QueryCard>
 
             <QueryCard
                 title="Log aktivitas"
@@ -116,7 +118,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
                 rows={plain(log)}
             >
                 <div className="flex flex-wrap gap-2">
-                    <form action={tandaiDibaca}><button className={`${sekunder} hover:border-fox`}>Tandai semua dibaca</button></form>
+                    <form action={tandaiDibaca}><button className={`${sekunder} hover:border-aksen`}>Tandai semua dibaca</button></form>
                     <form action={hapusLog}><button className={`${sekunder} text-bad hover:border-bad`}>Hapus semua log</button></form>
                 </div>
             </QueryCard>
@@ -127,7 +129,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/mongo">["search
 export default function Mongo(props: PageProps<"/mongo">) {
     return (
         <>
-            <Kepala sumber="MongoDB · DETAIL_BARANG, KENDARAAN, LOG_AKTIVITAS" judul="Cari barang, baca index, kelola log">
+            <Kepala sumber="MongoDB · DETAIL_BARANG, KENDARAAN, LOG_AKTIVITAS" judul="Data MongoDB">
                 Setiap kolom formulir memetakan ke satu operator query. Hasil, rencana eksekusi, dan perintah tulisnya tampil di bawah.
             </Kepala>
             <Suspense fallback={<Memuat apa="dokumen MongoDB" />}><Isi searchParams={props.searchParams} /></Suspense>
