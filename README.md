@@ -1,18 +1,17 @@
 # Simpul
 
-Sistem informasi manajemen logistik (SIM-LOG) untuk jaringan cabang di Pulau Jawa, ditampilkan sebagai dunia 3D.
+Sistem informasi manajemen logistik (SIM-LOG) untuk jaringan cabang di Pulau Jawa.
 Data dibaca langsung dari MySQL (TiDB) dan MongoDB Atlas.
 
-| Halaman | Isi |
+Login memakai email dan password, dengan tiga peran:
+
+| Peran | Halaman |
 | --- | --- |
-| `/` | Peta 3D cabang dan rute, pencarian cabang terdekat dengan `$geoNear` |
-| `/hierarki` | Pohon cabang 3D dari `$graphLookup` |
-| `/armada` | Utilisasi bak truk dari `$lookup` empat collection |
-| `/normalisasi` | Langkah UNF sampai 3NF dan diagram relasi 3D dari `INFORMATION_SCHEMA` |
-| `/transaksi` | INSERT, UPDATE, DELETE dalam transaksi MySQL |
-| `/laporan-sql` | JOIN, subquery, operasi himpunan, CTE, window function |
-| `/mongo` | Operator query, `explain()`, dan log aktivitas |
-| `/analitik` | Aggregation pipeline, `$out`, dan `$merge` |
+| Admin perusahaan | Peta cabang, pengiriman dan penjadwalan, armada, hierarki cabang, pengajuan cuti, faktur & pembayaran, laporan, akun pengguna |
+| Pengemudi | Tugas saya (rute, catat tiba di transit, status kiriman), lisensi & cuti |
+| Pelanggan | Pengiriman saya (lacak, batalkan yang belum dijadwalkan), pesan pengiriman, faktur |
+
+Semua peran bisa mengganti password sendiri. Query agregasi MongoDB untuk analisis ada di `db/mongo-4-analitik.js`.
 
 ## Menjalankan
 

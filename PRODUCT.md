@@ -15,9 +15,9 @@ Two audiences, served equally:
 
 Aplikasi memakai login (email + password) dengan tiga peran, masing-masing dengan menu sendiri:
 
-- Perusahaan (admin): peta cabang, pengiriman, armada, hierarki cabang, laporan, dan persetujuan cuti pengemudi.
-- Pengemudi: tugas dan muatan truknya, rute dengan pencatatan tiba di titik transit, pembaruan status kiriman di truknya, lisensi, dan pengajuan cuti. Dipakai di ponsel saat bertugas.
-- Pelanggan: pengiriman miliknya dengan pelacakan rute, pemesanan pengiriman baru, dan faktur.
+- Perusahaan (admin): peta cabang, pengiriman (buat, jadwalkan ke truk dan pengemudi, ubah status, hapus), armada, hierarki cabang, persetujuan cuti pengemudi, faktur dan pencatatan pembayaran, laporan bisnis, serta akun pengguna (buat akun, atur ulang password, nonaktifkan).
+- Pengemudi: tugas dan muatan truknya, rute dengan pencatatan tiba di titik transit, pembaruan status kiriman di truknya, lisensi, pengajuan cuti, dan ganti password. Dipakai di ponsel saat bertugas.
+- Pelanggan: pengiriman miliknya dengan pelacakan rute, pemesanan pengiriman baru, pembatalan pesanan yang belum dijadwalkan, faktur dengan sisa tagihan, dan ganti password. Akun pelanggan dan pengemudi dibuat oleh admin; tidak ada pendaftaran mandiri.
 
 ## Product Purpose
 
@@ -35,7 +35,7 @@ Aplikasi ini memakai dua basis data sesuai kekuatannya (polyglot persistence): M
 
 ## Capabilities and Constraints
 
-- Halaman yang ada: Peta cabang (cabang terdekat, rute), Pengiriman (buat, ubah status, hapus), Armada (utilisasi truk), Hierarki cabang, Laporan & analitik.
+- Alur utama: pelanggan memesan → admin menjadwalkan ke truk dan pengemudi → pengemudi mencatat perjalanan dan serah terima → admin menerbitkan faktur dan mencatat pembayaran → pelanggan melihat lacakan dan sisa tagihan.
 - Web hanya untuk pengguna, bukan sisi developer (keputusan pemilik, 2 Desember 2026): tidak ada halaman yang memberi akses langsung ke database (Konsol query, Laporan SQL, MongoDB, Normalisasi dihapus), tidak ada teks kueri, nama tabel/collection, istilah teknis, atau pesan error mentah di layar. Bukti kueri untuk penilaian ada di laporan dan DataGrip, bukan di web.
 - Data dan struktur database tidak berubah karena desain; yang diubah hanya tampilan.
 - Fitur baru apa pun harus ditanyakan ke pemilik dulu sebelum ditambahkan.
