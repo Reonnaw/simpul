@@ -71,6 +71,16 @@ export function TrukBoks({ warna = W.aksen }: { warna?: string }) {
                 <mesh key={x} position={[x, 1, 3.27]}><boxGeometry args={[0.4, 0.2, 0.04]} />
                     <meshStandardMaterial color="#fff6dc" emissive="#fff1c8" emissiveIntensity={3} /></mesh>
             ))}
+            {/* belakang bak: engsel pintu ganda, bumper, dan lampu rem */}
+            <mesh position={[0, 2.05, -3.21]}><boxGeometry args={[0.04, 2.3, 0.02]} /><meshStandardMaterial color="#10141c" /></mesh>
+            {[-0.6, 0.6].map((x) => (
+                <mesh key={x} position={[x, 2.05, -3.21]}><boxGeometry args={[0.05, 2.2, 0.03]} /><meshStandardMaterial color="#c9ced6" metalness={0.8} roughness={0.3} /></mesh>
+            ))}
+            <mesh position={[0, 0.62, -3.3]}><boxGeometry args={[2.2, 0.16, 0.12]} /><meshStandardMaterial color="#1c1815" /></mesh>
+            {[-0.86, 0.86].map((x) => (
+                <mesh key={x} position={[x, 0.82, -3.3]}><boxGeometry args={[0.36, 0.14, 0.04]} />
+                    <meshStandardMaterial color="#ff3b30" emissive="#ff2a1a" emissiveIntensity={2} /></mesh>
+            ))}
             {[2.3, -1.6, -2.6].flatMap((z) => [-0.98, 0.98].map((x) => <Roda key={`${x}${z}`} x={x} z={z} r={0.48} lebar={0.4} />))}
         </group>
     );
