@@ -11,6 +11,7 @@ export const pool =
         password: process.env.MYSQL_PASSWORD,
         database: process.env.MYSQL_DATABASE,
         ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true }, // TiDB wajib TLS
+        connectTimeout: 30_000, // TiDB Cloud yang lama menganggur butuh lebih dari 10 detik bawaan mysql2 untuk bangun
         connectionLimit: 5,
         decimalNumbers: true, // DECIMAL dikembalikan sebagai angka, bukan string
         dateStrings: true,
