@@ -1,43 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
 import type { RowDataPacket } from "mysql2/promise";
-import { getDb } from "@/lib/db/mongo";
 import { BAHAYA, KATEGORI, LAYANAN, PRIORITAS, STATUS } from "@/lib/opsi";
 import { bacaSesi, wajib } from "@/lib/auth/sesi";
-import type { Sesi } from "@/lib/auth/token";
 import { antre } from "@/server/services/sinkron";
-import { Galat, nomorBaru, simpan } from "@/server/services/tulis";
-
-// --- validasi input (batas kepercayaan: semua data form dicek di server) ---
-const TIDAK_VALID = "Isian formulir belum lengkap atau tidak valid. Periksa lagi.";
-function ambil(f: FormData, k: string, max = 150) {
-    const v = String(f.get(k) ?? "").trim();
-    if (!v || v.length > max) throw new Galat(TIDAK_VALID);
-    return v;
-}
-function pilih(f: FormData, k: string, opsi: string[]) {
-    const v = ambil(f, k);
-    if (!opsi.includes(v)) throw new Galat(TIDAK_VALID);
-    return v;
-}
-function kode(f: FormData, k: string, awalan: string) {
-    const v = ambil(f, k, 6);
-    if (!new RegExp(`^${awalan}\\d{3}$`).test(v)) throw new Galat(TIDAK_VALID);
-    return v;
-}
-function angka(f: FormData, k: string) {
-    const v = Number(f.get(k));
-    if (!Number.isFinite(v) || v <= 0) throw new Galat(TIDAK_VALID);
-    return v;
-}
-
-// log aktivitas hanya ada di MongoDB; ditulis setelah COMMIT agar transaksi yang batal tidak tercatat
-async function catat(sesi: Sesi, aksi: string, detail: object) {
-    await (await getDb()).collection("LOG_AKTIVITAS").insertOne({
-        aksi, detail, aktor: { id_akun: sesi.id, peran: sesi.peran }, waktu: new Date(), dibaca: false });
-}
-
-const kembali = (ke: string, pesan: string) => redirect(`${ke}?msg=${encodeURIComponent(pesan)}`);
+import { Galat, ambil, angka, catat, kembali, kode, nomorBaru, pilih, simpan, tanggalIsian } from "@/server/services/tulis";
 
 // dipakai admin (memilih pelanggan) dan pelanggan (selalu atas namanya sendiri)
 export async function tambahPengiriman(form: FormData) {
@@ -50,8 +17,7 @@ export async function tambahPengiriman(form: FormData) {
         const asal = kode(form, "id_cabang_asal", "CBG");
         const tujuan = kode(form, "id_cabang_tujuan", "CBG");
         if (asal === tujuan) throw new Galat("Cabang asal dan tujuan harus berbeda.");
-        const estimasi = ambil(form, "tanggal_estimasi_tiba", 10);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(estimasi)) throw new Galat(TIDAK_VALID);
+        const estimasi = tanggalIsian(form, "tanggal_estimasi_tiba");
         const layanan = pilih(form, "jenis_layanan", LAYANAN);
         const prioritas = pilih(form, "prioritas_kiriman", PRIORITAS);
         const barang = [ambil(form, "deskripsi_barang"), pilih(form, "kategori_barang", KATEGORI), angka(form, "berat_kg"),

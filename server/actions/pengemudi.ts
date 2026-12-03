@@ -5,11 +5,10 @@ import { wajib } from "@/lib/auth/sesi";
 import { hariIniWib, sekarangWib } from "@/lib/format";
 import { JENIS_CUTI, STATUS_PENGEMUDI } from "@/lib/opsi";
 import { antre } from "@/server/services/sinkron";
-import { Galat, simpan } from "@/server/services/tulis";
+import { Galat, kembali, simpan } from "@/server/services/tulis";
 
 // Semua aksi pengemudi hanya menyentuh data milik penugasannya sendiri (id_pengemudi dari sesi, bukan dari form).
 
-const kembali = (ke: string, pesan: string) => redirect(`${ke}?msg=${encodeURIComponent(pesan)}`);
 const isian = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const TUGAS_AKTIF = "pa.status_penugasan IN ('Dijadwalkan','Berjalan')";
 
