@@ -2,135 +2,107 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Document } from "mongodb";
 import { runPipeline } from "@/lib/db/mongo";
+import { rincianBayar } from "@/lib/faktur";
+import { hariIniWib } from "@/lib/format";
 import KartuData from "@/components/KartuData";
+import type { Kolom } from "@/components/DataTable";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import BarMini from "@/components/BarMini";
 
-type Item = { title: string; coll: string; pipeline: Document[]; chart?: [string, string] };
+// Laporan dibaca dari salinan MongoDB agar tidak membebani database transaksi.
 const TOTAL = { $add: ["$total_biaya_dasar", "$biaya_tambahan", "$pajak"] };
-
-const DAFTAR: Item[] = [
-    { title: "3 pengiriman non-B3 bernilai di atas Rp100 juta", coll: "DETAIL_BARANG", pipeline: [
-        { $match: { tingkat_bahaya: "Non-B3" } },
-        { $group: { _id: "$id_pengiriman", jumlah_barang: { $sum: 1 }, total_nilai: { $sum: "$nilai_barang" } } },
-        { $match: { total_nilai: { $gte: 100000000 } } },
-        { $project: { _id: 0, id_pengiriman: "$_id", jumlah_barang: 1, total_nilai: 1 } },
-        { $sort: { total_nilai: -1 } }, { $limit: 3 },
-    ] },
-    { title: "Jumlah pengiriman terkirim", coll: "PENGIRIMAN", pipeline: [
-        { $match: { status_pengiriman: "Terkirim" } }, { $count: "jumlah_terkirim" },
-    ] },
-    { title: "Jumlah barang per kategori", coll: "DETAIL_BARANG", pipeline: [{ $sortByCount: "$kategori_barang" }] },
-    { title: "Barang per rentang nilai", coll: "DETAIL_BARANG", pipeline: [{ $bucket: {
-        groupBy: "$nilai_barang", boundaries: [0, 50000000, 100000000, 200000000, 300000000], default: "300 juta ke atas",
-        output: { jumlah: { $sum: 1 }, total_nilai: { $sum: "$nilai_barang" }, daftar_barang: { $push: "$_id" } },
-    } }] },
-    { title: "Barang per kelompok berat", coll: "DETAIL_BARANG", pipeline: [{ $bucketAuto: {
-        groupBy: "$berat_kg", buckets: 4, output: { jumlah: { $sum: 1 }, total_berat_kg: { $sum: "$berat_kg" } },
-    } }] },
-    { title: "Nilai per kg & kepadatan barang elektronik", coll: "DETAIL_BARANG", pipeline: [
-        { $match: { kategori_barang: "Elektronik" } },
-        { $addFields: {
-            nilai_per_kg: { $round: [{ $divide: ["$nilai_barang", "$berat_kg"] }, 0] },
-            kepadatan_kg_m3: { $round: [{ $divide: ["$berat_kg", "$volume_m3"] }, 1] },
-        } },
-        { $project: { deskripsi_barang: 1, nilai_per_kg: 1, kepadatan_kg_m3: 1 } },
-    ] },
-    { title: "Durasi penugasan", coll: "PENUGASAN_ARMADA", pipeline: [
-        { $set: {
-            durasi_jam: { $dateDiff: { startDate: "$waktu_berangkat", endDate: "$waktu_tiba_estimasi", unit: "hour" } },
-            status_penugasan: { $toUpper: "$status_penugasan" },
-        } },
-        { $project: { status_penugasan: 1, durasi_jam: 1 } },
-    ] },
-    { title: "Pengemudi cabang Surabaya", coll: "PENGEMUDI", pipeline: [
-        { $match: { id_cabang: "CBG001" } }, { $unset: ["no_ktp", "alamat", "tanggal_lahir", "no_telepon"] },
-    ] },
-    { title: "Lisensi per pengemudi", coll: "SERTIFIKASI_PENGEMUDI", pipeline: [
-        { $group: { _id: "$id_pengemudi", jumlah_lisensi: { $sum: 1 }, daftar_lisensi: { $push: "$jenis_lisensi" }, status_unik: { $addToSet: "$status_verifikasi" } } },
-        { $sort: { _id: 1 } },
-    ] },
-    { title: "Transit pertama & terakhir", coll: "RUTE_TRANSIT", pipeline: [
-        { $sort: { id_penugasan: 1, urutan_transit: 1 } },
-        { $group: { _id: "$id_penugasan", jumlah_transit: { $sum: 1 }, transit_pertama: { $first: "$id_cabang" }, transit_terakhir: { $last: "$id_cabang" } } },
-        { $sort: { _id: 1 } },
-    ] },
-    { title: "Faktur beserta nama pelanggan", coll: "FAKTUR", pipeline: [
-        { $lookup: { from: "PENGIRIMAN", localField: "id_pengiriman", foreignField: "_id", as: "kirim" } },
-        { $unwind: "$kirim" },
-        { $lookup: { from: "PELANGGAN", localField: "kirim.id_pelanggan", foreignField: "_id", as: "pelanggan" } },
-        { $unwind: "$pelanggan" },
-        { $project: { id_pengiriman: 1, pelanggan: "$pelanggan.nama_perusahaan", status_pembayaran: 1, total_tagihan: TOTAL } },
-    ] },
-    { title: "Pengemudi per cabang", coll: "KANTOR_CABANG", pipeline: [
-        { $lookup: { from: "PENGEMUDI", localField: "_id", foreignField: "id_cabang", as: "pengemudi" } },
-        { $unwind: { path: "$pengemudi", preserveNullAndEmptyArrays: true } },
-        { $project: { _id: 1, nama: "$pengemudi.nama_pengemudi" } },
-    ] },
-    { title: "Total berat & nilai per pengiriman", coll: "PENGIRIMAN", pipeline: [
-        { $lookup: { from: "DETAIL_BARANG", let: { kode_kirim: "$_id" }, as: "ringkasan", pipeline: [
-            { $match: { $expr: { $eq: ["$id_pengiriman", "$$kode_kirim"] } } },
-            { $group: { _id: null, total_berat_kg: { $sum: "$berat_kg" }, total_nilai: { $sum: "$nilai_barang" } } },
-        ] } },
-        { $unwind: "$ringkasan" },
-        { $project: { total_berat_kg: "$ringkasan.total_berat_kg", total_nilai: "$ringkasan.total_nilai" } },
-    ] },
-    { title: "Kesesuaian nilai pertanggungan asuransi", coll: "ASURANSI", pipeline: [
-        { $lookup: { from: "DETAIL_BARANG", localField: "id_pengiriman", foreignField: "id_pengiriman", as: "barang" } },
-        { $project: {
-            id_pengiriman: 1, nilai_pertanggungan: 1, total_nilai_barang: { $sum: "$barang.nilai_barang" },
-            keterangan: { $cond: [{ $eq: ["$nilai_pertanggungan", { $sum: "$barang.nilai_barang" }] }, "Sesuai", "Tidak sesuai"] },
-        } },
-    ] },
-    { title: "Ketepatan waktu transit", coll: "RUTE_TRANSIT", pipeline: [
-        { $match: { waktu_aktual_tiba: { $exists: true } } },
-        { $lookup: { from: "KANTOR_CABANG", localField: "id_cabang", foreignField: "_id", as: "cabang" } },
-        { $set: {
-            cabang: { $first: "$cabang.nama_cabang" },
-            selisih_menit: { $dateDiff: { startDate: "$waktu_estimasi_tiba", endDate: "$waktu_aktual_tiba", unit: "minute" } },
-        } },
-        { $set: { keterangan: { $switch: { branches: [
-            { case: { $gt: ["$selisih_menit", 0] }, then: "Terlambat" },
-            { case: { $lt: ["$selisih_menit", 0] }, then: "Lebih Cepat" },
-        ], default: "Tepat Waktu" } } } },
-        { $project: { id_penugasan: 1, cabang: 1, selisih_menit: 1, keterangan: 1 } },
-    ] },
-    { title: "Rekap kinerja pengemudi", coll: "PENUGASAN_ARMADA", pipeline: [
-        { $group: { _id: "$id_pengemudi", jumlah_tugas: { $sum: 1 }, total_uang_jalan: { $sum: "$uang_jalan" }, total_bbm_liter: { $sum: "$konsumsi_bbm_liter" } } },
-        { $lookup: { from: "PENGEMUDI", localField: "_id", foreignField: "_id", as: "p" } },
-        { $project: { nama: { $first: "$p.nama_pengemudi" }, jumlah_tugas: 1, total_uang_jalan: 1, total_bbm_liter: 1 } },
-        { $sort: { total_uang_jalan: -1 } },
-    ] },
-    { title: "Lisensi yang paling dekat kedaluwarsa", coll: "SERTIFIKASI_PENGEMUDI", pipeline: [
-        { $group: { _id: "$id_pengemudi", jumlah_lisensi: { $sum: 1 },
-            lisensi_kedaluwarsa: { $sum: { $cond: [{ $lt: ["$tanggal_berlaku_hingga", "$$NOW"] }, 1, 0] } },
-            berakhir_terdekat: { $min: "$tanggal_berlaku_hingga" } } },
-        { $sort: { berakhir_terdekat: 1 } }, { $limit: 3 },
-    ] },
-    { title: "Tagihan per bulan", coll: "FAKTUR", chart: ["_id", "total_tagihan"], pipeline: [
-        { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$tanggal_terbit" } }, jumlah_faktur: { $sum: 1 }, total_tagihan: { $sum: TOTAL } } },
-        { $sort: { _id: 1 } },
-    ] },
-    { title: "Tagihan kumulatif", coll: "FAKTUR", chart: ["_id", "tagihan_kumulatif"], pipeline: [
-        { $set: { total_tagihan: TOTAL } },
-        { $setWindowFields: { sortBy: { tanggal_terbit: 1, _id: 1 },
-            output: { tagihan_kumulatif: { $sum: "$total_tagihan", window: { documents: ["unbounded", "current"] } } } } },
-        { $project: { tanggal_terbit: 1, total_tagihan: 1, tagihan_kumulatif: 1 } },
-    ] },
+const NAMA_PELANGGAN = [
+    { $lookup: { from: "PENGIRIMAN", localField: "id_pengiriman", foreignField: "_id", as: "kirim" } },
+    { $lookup: { from: "PELANGGAN", localField: "kirim.id_pelanggan", foreignField: "_id", as: "plg" } },
 ];
+
+const TAGIHAN: Document[] = [
+    { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$tanggal_terbit" } }, jumlah: { $sum: 1 }, total: { $sum: TOTAL } } },
+    { $sort: { _id: 1 } },
+];
+
+const PIUTANG: Document[] = [
+    { $lookup: { from: "PEMBAYARAN", localField: "_id", foreignField: "id_faktur", as: "bayar" } },
+    ...NAMA_PELANGGAN,
+    { $project: { _id: 0, faktur: "$_id", pelanggan: { $first: "$plg.nama_perusahaan" }, jatuh_tempo: 1, status_pembayaran: 1,
+        total: TOTAL, dibayar: { $sum: "$bayar.jumlah" } } },
+    { $sort: { jatuh_tempo: 1 } },
+];
+
+const TRANSIT: Document[] = [
+    { $match: { waktu_aktual_tiba: { $type: "date" } } },
+    { $lookup: { from: "KANTOR_CABANG", localField: "id_cabang", foreignField: "_id", as: "cabang" } },
+    { $set: { selisih: { $dateDiff: { startDate: "$waktu_estimasi_tiba", endDate: "$waktu_aktual_tiba", unit: "minute" } } } },
+    { $group: { _id: { $first: "$cabang.kota" }, kedatangan: { $sum: 1 },
+        tepat: { $sum: { $cond: [{ $lte: ["$selisih", 0] }, 1, 0] } },
+        terlambat: { $sum: { $cond: [{ $gt: ["$selisih", 0] }, 1, 0] } },
+        rata: { $avg: "$selisih" } } },
+    { $project: { _id: 0, kota: "$_id", kedatangan: 1, tepat: 1, terlambat: 1, rata: 1 } },
+    { $sort: { terlambat: -1, kota: 1 } },
+];
+
+const PENGEMUDI: Document[] = [
+    { $group: { _id: "$id_pengemudi", tugas: { $sum: 1 }, uang_jalan: { $sum: "$uang_jalan" }, bbm: { $sum: "$konsumsi_bbm_liter" } } },
+    { $lookup: { from: "PENGEMUDI", localField: "_id", foreignField: "_id", as: "p" } },
+    { $project: { _id: 0, nama: { $first: "$p.nama_pengemudi" }, tugas: 1, uang_jalan: 1, bbm: 1 } },
+    { $sort: { tugas: -1, nama: 1 } },
+];
+
+const LISENSI: Document[] = [
+    { $sort: { tanggal_berlaku_hingga: 1 } },
+    { $limit: 5 },
+    { $lookup: { from: "PENGEMUDI", localField: "id_pengemudi", foreignField: "_id", as: "p" } },
+    { $project: { _id: 0, nama: { $first: "$p.nama_pengemudi" }, jenis_lisensi: 1, tanggal_berlaku_hingga: 1, status_verifikasi: 1 } },
+];
+
+const BARANG: Document[] = [
+    { $group: { _id: "$kategori_barang", jumlah: { $sum: 1 }, berat: { $sum: "$berat_kg" }, nilai: { $sum: "$nilai_barang" } } },
+    { $project: { _id: 0, kategori: "$_id", jumlah: 1, berat: 1, nilai: 1 } },
+    { $sort: { nilai: -1 } },
+];
+
+const K = {
+    tagihan: [["bulan", "Bulan"], ["jumlah", "Faktur terbit", "angka"], ["total", "Total tagihan", "rupiah"]],
+    piutang: [["faktur", "Faktur", "kode"], ["pelanggan", "Pelanggan"], ["jatuh_tempo", "Jatuh tempo", "tanggal"],
+        ["total", "Total", "rupiah"], ["sisa", "Sisa tagihan", "rupiah"], ["label", "Status", "status"]],
+    transit: [["kota", "Cabang"], ["kedatangan", "Kedatangan", "angka"], ["tepat", "Tepat / lebih cepat", "angka"],
+        ["terlambat", "Terlambat", "angka"], ["rata", "Rata-rata selisih", "menit"]],
+    pengemudi: [["nama", "Pengemudi"], ["tugas", "Tugas", "angka"], ["uang_jalan", "Uang jalan", "rupiah"], ["bbm", "BBM (liter)", "angka"]],
+    lisensi: [["nama", "Pengemudi"], ["jenis_lisensi", "Lisensi"], ["tanggal_berlaku_hingga", "Berlaku hingga", "tanggal"], ["status_verifikasi", "Verifikasi", "status"]],
+    barang: [["kategori", "Kategori"], ["jumlah", "Jumlah barang", "angka"], ["berat", "Total berat (kg)", "angka"], ["nilai", "Total nilai", "rupiah"]],
+} satisfies Record<string, Kolom[]>;
+
+const fmtBulan = new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric", timeZone: "UTC" });
 
 async function Isi() {
     await connection();
-    const hasil = await Promise.all(DAFTAR.map((it) => runPipeline(it.coll, it.pipeline)));
+    const [tagihan, piutang, transit, pengemudi, lisensi, barang] = await Promise.all([
+        runPipeline("FAKTUR", TAGIHAN), runPipeline("FAKTUR", PIUTANG), runPipeline("RUTE_TRANSIT", TRANSIT),
+        runPipeline("PENUGASAN_ARMADA", PENGEMUDI), runPipeline("SERTIFIKASI_PENGEMUDI", LISENSI), runPipeline("DETAIL_BARANG", BARANG)]);
+
+    const perBulan = tagihan.rows.map((r) => ({ ...r, bulan: fmtBulan.format(new Date(`${r._id}-01T00:00:00Z`)) }));
+    const hariIni = hariIniWib();
+    const belumLunas = piutang.rows
+        .map((f) => ({ ...f, ...rincianBayar(f as Parameters<typeof rincianBayar>[0], hariIni) }))
+        .filter((f) => f.sisa > 0);
 
     return (
         <>
-            {DAFTAR.map((it, i) => (
-                <KartuData key={it.title} title={it.title} rows={hasil[i].rows} error={hasil[i].error}>
-                    {it.chart && !hasil[i].error && hasil[i].rows.length > 0 && <BarMini data={hasil[i].rows} x={it.chart[0]} y={it.chart[1]} />}
-                </KartuData>
-            ))}
+            <KartuData title="Tagihan per bulan" note="Total faktur yang terbit setiap bulan, termasuk biaya tambahan dan PPN."
+                rows={perBulan} kolom={K.tagihan} error={tagihan.error}>
+                {!tagihan.error && perBulan.length > 0 && <BarMini data={perBulan} x="bulan" y="total" />}
+            </KartuData>
+            <KartuData title="Piutang belum lunas" note="Faktur yang masih punya sisa tagihan, diurutkan dari jatuh tempo terdekat."
+                rows={belumLunas} kolom={K.piutang} error={piutang.error} />
+            <KartuData title="Ketepatan waktu di cabang transit" note="Perbandingan jam tiba truk dengan jadwal di setiap cabang yang dilewati."
+                rows={transit.rows} kolom={K.transit} error={transit.error} />
+            <KartuData title="Kinerja pengemudi" note="Jumlah tugas, uang jalan, dan konsumsi BBM dari semua penugasan."
+                rows={pengemudi.rows} kolom={K.pengemudi} error={pengemudi.error} />
+            <KartuData title="Lisensi yang paling dekat habis" note="Perpanjang lisensi sebelum tanggalnya lewat agar pengemudi tetap bisa ditugaskan."
+                rows={lisensi.rows} kolom={K.lisensi} error={lisensi.error} />
+            <KartuData title="Barang per kategori" note="Jumlah, berat, dan nilai barang yang pernah dikirim."
+                rows={barang.rows} kolom={K.barang} error={barang.error} />
         </>
     );
 }
@@ -139,7 +111,7 @@ export default function Analitik() {
     return (
         <>
             <Kepala judul="Laporan & analitik">
-                Ringkasan barang, pengiriman, armada, pengemudi, dan tagihan dari data terbaru.
+                Ringkasan tagihan, piutang, ketepatan waktu, pengemudi, dan barang dari data terbaru.
             </Kepala>
             <Suspense fallback={<Memuat apa="laporan" />}><Isi /></Suspense>
         </>

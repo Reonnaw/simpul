@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { runSql } from "@/lib/db/mysql";
 import { tanggal, teks } from "@/lib/format";
 import { putuskanCuti } from "@/server/actions/pengemudi";
-import { Kode } from "@/components/DataTable";
 import { GagalMuat } from "@/components/KartuData";
 import Kepala from "@/components/Kepala";
 import Memuat from "@/components/Memuat";
@@ -51,7 +50,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/cuti
                         {tunggu.map((c) => (
                             <li key={`${teks(c.id_pengemudi)}-${teks(c.tanggal_mulai_cuti)}`} className="space-y-3 rounded-kotak border border-line bg-surface p-4 shadow-kotak">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="flex items-center gap-2 font-medium"><Kode k={teks(c.id_pengemudi)} />{teks(c.nama_pengemudi)}</p>
+                                    <p className="font-medium">{teks(c.nama_pengemudi)}</p>
                                     <span className="text-xs text-muted">{teks(c.nama_cabang)}</span>
                                 </div>
                                 <div className="text-sm">
@@ -77,7 +76,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/cuti
                             <tbody className="divide-y divide-line">
                                 {lain.map((c) => (
                                     <tr key={`${teks(c.id_pengemudi)}-${teks(c.tanggal_mulai_cuti)}`}>
-                                        <td className="whitespace-nowrap px-3 py-2"><span className="flex items-center gap-2"><Kode k={teks(c.id_pengemudi)} />{teks(c.nama_pengemudi)}</span></td>
+                                        <td className="whitespace-nowrap px-3 py-2">{teks(c.nama_pengemudi)}</td>
                                         <td className="whitespace-nowrap px-3 py-2 tabular-nums">{tanggal(c.tanggal_mulai_cuti)} – {tanggal(c.tanggal_selesai_cuti)}</td>
                                         <td className="whitespace-nowrap px-3 py-2">{teks(c.jenis_cuti)}</td>
                                         <td className="px-3 py-2"><Status s={teks(c.status_persetujuan)} /></td>

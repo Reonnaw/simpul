@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { runPipeline } from "@/lib/db/mongo";
-import KartuData, { GagalMuat } from "@/components/KartuData";
+import { GagalMuat } from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import UtilisasiArmada, { type Util } from "@/components/UtilisasiArmada";
@@ -22,12 +22,8 @@ const UTIL = [
 async function Isi() {
     await connection();
     const u = await runPipeline("PENUGASAN_ARMADA", UTIL);
-    return (
-        <>
-            {u.error ? <GagalMuat /> : <UtilisasiArmada data={u.rows as Util[]} />}
-            <KartuData title="Utilisasi per penugasan" rows={u.rows} error={u.error} />
-        </>
-    );
+    if (u.error) console.error("[armada]", u.error);
+    return u.error ? <GagalMuat /> : <UtilisasiArmada data={u.rows as Util[]} />;
 }
 
 export default function Armada() {

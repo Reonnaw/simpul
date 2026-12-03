@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import type { RowDataPacket } from "mysql2/promise";
 import { wajib } from "@/lib/auth/sesi";
-import { hariIniWib, sekarangWib } from "@/lib/format";
+import { hariIniWib, sekarangWib, tanggal } from "@/lib/format";
 import { JENIS_CUTI, STATUS_PENGEMUDI } from "@/lib/opsi";
 import { antre } from "@/server/services/sinkron";
 import { perbaruiPenugasan } from "@/server/services/penugasan";
@@ -93,13 +93,14 @@ export async function putuskanCuti(form: FormData) {
             throw new Galat("Pilihan tidak valid.");
         }
         const [ada] = await conn.query<RowDataPacket[]>(
-            "SELECT 1 FROM JADWAL_CUTI_PENGEMUDI WHERE id_pengemudi = ? AND tanggal_mulai_cuti = ? AND status_persetujuan = 'Diajukan' FOR UPDATE",
+            `SELECT p.nama_pengemudi FROM JADWAL_CUTI_PENGEMUDI c JOIN PENGEMUDI p ON p.id_pengemudi = c.id_pengemudi
+             WHERE c.id_pengemudi = ? AND c.tanggal_mulai_cuti = ? AND c.status_persetujuan = 'Diajukan' FOR UPDATE`,
             [id, mulai]);
         if (ada.length === 0) throw new Galat("Pengajuan ini sudah diputuskan sebelumnya.");
         await conn.execute(
             "UPDATE JADWAL_CUTI_PENGEMUDI SET status_persetujuan = ?, disetujui_oleh = ? WHERE id_pengemudi = ? AND tanggal_mulai_cuti = ?",
             [keputusan, sesi.nama.slice(0, 100), id, mulai]);
         await antre(conn, "JADWAL_CUTI_PENGEMUDI", { id_pengemudi: id, tanggal_mulai_cuti: mulai });
-        return `Cuti ${id} mulai ${mulai} ${keputusan.toLowerCase()}.`;
+        return `Cuti ${ada[0].nama_pengemudi} mulai ${tanggal(mulai)} ${keputusan.toLowerCase()}.`;
     }));
 }

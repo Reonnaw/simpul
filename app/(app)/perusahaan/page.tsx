@@ -5,7 +5,6 @@ import KartuData from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import Status from "@/components/Status";
-import { Kode } from "@/components/DataTable";
 import MapScene, { type Cabang, type Rute } from "@/components/three/MapScene";
 
 const RUTE = [
@@ -48,13 +47,10 @@ async function Isi() {
                 note="Jumlah pengiriman dan statusnya untuk setiap pasangan cabang asal dan tujuan.">
                 {!rute.error && (
                     <ul className="divide-y divide-line rounded-md border border-line">
-                        {rows.length === 0 && <li className="p-4 text-sm text-muted">Belum ada pengiriman. Tambahkan dari halaman Transaksi.</li>}
+                        {rows.length === 0 && <li className="p-4 text-sm text-muted">Belum ada pengiriman. Tambahkan dari halaman Pengiriman.</li>}
                         {rows.map((r) => (
                             <li key={`${r.asal}-${r.tujuan}`} className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
-                                <div>
-                                    <p className="font-medium">{kota.get(r.asal) ?? r.asal} <span className="text-muted">→</span> {kota.get(r.tujuan) ?? r.tujuan}</p>
-                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted"><Kode k={r.asal} /> → <Kode k={r.tujuan} /></p>
-                                </div>
+                                <p className="font-medium">{kota.get(r.asal) ?? r.asal} <span className="text-muted">→</span> {kota.get(r.tujuan) ?? r.tujuan}</p>
                                 <p className="text-sm tabular-nums text-muted">{r.jumlah} pengiriman</p>
                                 <div className="flex flex-wrap gap-1 sm:justify-end">{r.status.map((s) => <Status key={s} s={s} />)}</div>
                             </li>

@@ -1,8 +1,9 @@
-import DataTable from "./DataTable";
+import DataTable, { type Kolom } from "./DataTable";
 
 type Props = {
     title: string;
     rows?: Record<string, unknown>[];
+    kolom?: Kolom[];
     error?: string | null;
     note?: string;
     children?: React.ReactNode;
@@ -18,7 +19,7 @@ export function GagalMuat() {
     );
 }
 
-export default function KartuData({ title, rows, error, note, children }: Props) {
+export default function KartuData({ title, rows, kolom, error, note, children }: Props) {
     if (error) console.error(`[${title}]`, error); // detail teknis hanya di log server
     return (
         <section className="rounded-kotak border border-line bg-surface shadow-kotak">
@@ -28,7 +29,7 @@ export default function KartuData({ title, rows, error, note, children }: Props)
             </header>
             <div className="space-y-4 px-4 py-4 sm:px-5">
                 {children}
-                {error ? <GagalMuat /> : rows && <DataTable rows={rows} />}
+                {error ? <GagalMuat /> : rows && kolom && <DataTable rows={rows} kolom={kolom} />}
             </div>
         </section>
     );

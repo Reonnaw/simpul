@@ -1,5 +1,3 @@
-import { Kode } from "./DataTable";
-
 export type Util = { _id: string; plat_nomor: string; jenis: string; muatan_kg: number; kapasitas_kg: number; utilisasi_persen: number };
 
 // hijau di bawah 70%, kuning 70 sampai 90%, merah di atas 90%
@@ -25,7 +23,7 @@ export default function UtilisasiArmada({ data }: { data: Util[] }) {
                         <li key={u._id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[14rem_1fr_5rem] sm:gap-5 sm:px-5">
                             <div className="min-w-0">
                                 <p className="font-medium">{u.plat_nomor}</p>
-                                <p className="flex items-center gap-1.5 text-xs text-muted"><Kode k={u._id} /> {u.jenis}</p>
+                                <p className="text-xs text-muted">{u.jenis}</p>
                             </div>
                             <div className="order-last col-span-2 space-y-1 sm:order-none sm:col-span-1">
                                 <div className="h-2 overflow-hidden rounded-full bg-raised" role="img" aria-label={`${u.utilisasi_persen}% dari kapasitas`}>

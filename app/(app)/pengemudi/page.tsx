@@ -100,7 +100,7 @@ function KartuTugas({ tugas, transit, muatan }: { tugas: Baris; transit: Baris[]
         <section aria-labelledby={`tugas-${id}`} className="overflow-hidden rounded-kotak border border-line bg-surface shadow-kotak">
             <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line p-4 sm:p-5">
                 <div className="min-w-0 space-y-2">
-                    <p className="flex items-center gap-2"><Kode k={id} /><Status s={teks(tugas.status_penugasan)} /></p>
+                    <p><Status s={teks(tugas.status_penugasan)} /></p>
                     <h2 id={`tugas-${id}`} className="text-lg font-semibold text-balance">{titik[0].nama} → {titik[titik.length - 1].nama}</h2>
                     <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                         <span className="inline-flex items-center gap-1.5"><Ikon nama="jam" className="size-4" />Berangkat {waktu(tugas.waktu_berangkat)}</span>
@@ -178,7 +178,6 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/pengemudi">["se
                             const m = milik(muatan.rows, t.id_penugasan);
                             return (
                                 <li key={teks(t.id_penugasan)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
-                                    <Kode k={teks(t.id_penugasan)} />
                                     <span className="min-w-0 flex-1">{unik(m.map((r) => kota(r.asal))) || "–"} → {unik(m.map((r) => kota(r.tujuan))) || "–"}</span>
                                     <span className="text-muted tabular-nums">{waktu(t.waktu_berangkat)}</span>
                                     <Plat nomor={teks(t.plat_nomor)} />

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { runPipeline } from "@/lib/db/mongo";
-import KartuData from "@/components/KartuData";
+import { GagalMuat } from "@/components/KartuData";
 import Memuat from "@/components/Memuat";
 import Kepala from "@/components/Kepala";
 import PohonCabang, { type Simpul } from "@/components/PohonCabang";
@@ -22,26 +22,8 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/hier
         { $project: { _id: 0, kode: "$bawahan._id", cabang: "$bawahan.nama_cabang", induk: "$bawahan.id_cabang_induk", tingkat: "$bawahan.tingkat" } },
         { $sort: { tingkat: 1, kode: 1 } },
     ];
-    const rantai = [
-        { $graphLookup: { from: "KANTOR_CABANG", startWith: "$id_cabang_induk", connectFromField: "id_cabang_induk", connectToField: "_id",
-            as: "rantai_induk", depthField: "tingkat" } },
-        { $project: { nama_cabang: 1, rantai_induk: { $map: {
-            input: { $sortArray: { input: "$rantai_induk", sortBy: { tingkat: 1 } } }, as: "c",
-            in: { $concat: ["$$c._id", " (tingkat ", { $toString: "$$c.tingkat" }, ")"] },
-        } } } },
-    ];
-    const jaringan = [
-        { $match: { _id: "CBG002" } },
-        { $graphLookup: { from: "PENGIRIMAN", startWith: "$_id", connectFromField: "id_cabang_tujuan", connectToField: "id_cabang_asal",
-            as: "jalur", depthField: "langkah" } },
-        { $unwind: "$jalur" },
-        { $group: { _id: "$jalur.id_cabang_tujuan", langkah_minimum: { $min: "$jalur.langkah" }, jumlah_pengiriman: { $sum: 1 } } },
-        { $sort: { langkah_minimum: 1, _id: 1 } },
-    ];
-
-    const [b, r, j] = await Promise.all([
-        runPipeline("KANTOR_CABANG", bawahan), runPipeline("KANTOR_CABANG", rantai), runPipeline("KANTOR_CABANG", jaringan),
-    ]);
+    const b = await runPipeline("KANTOR_CABANG", bawahan);
+    if (b.error) console.error("[hierarki]", b.error);
 
     return (
         <>
@@ -53,10 +35,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/hier
                     </Link>
                 ))}
             </nav>
-            {!b.error && <PohonCabang nodes={b.rows as Simpul[]} />}
-            <KartuData title="Seluruh bawahan kantor pusat" rows={b.rows} error={b.error} />
-            <KartuData title="Rantai atasan setiap cabang" rows={r.rows} error={r.error} />
-            <KartuData title="Cabang yang terjangkau dari Semarang lewat rute pengiriman" rows={j.rows} error={j.error} />
+            {b.error ? <GagalMuat /> : <PohonCabang nodes={b.rows as Simpul[]} />}
         </>
     );
 }
