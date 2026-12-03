@@ -128,6 +128,24 @@ export async function jadwalkanPengiriman(form: FormData) {
     }, () => catat(sesi, "UPDATE", { id_pengiriman: id, id_penugasan: tugas })));
 }
 
+// Pelanggan hanya bisa membatalkan pesanannya sendiri selama belum dijadwalkan ke truk.
+export async function batalkanPesanan(form: FormData) {
+    const sesi = await wajib("pelanggan");
+    let id = "";
+    kembali("/pelanggan", await simpan("batalkanPesanan", async (conn) => {
+        id = kode(form, "id", "KRM");
+        const [p] = await conn.query<RowDataPacket[]>(
+            "SELECT status_pengiriman, id_penugasan FROM PENGIRIMAN WHERE id_pengiriman = ? AND id_pelanggan = ? FOR UPDATE", [id, sesi.pelanggan]);
+        if (p.length === 0) throw new Galat("Pesanan tidak ditemukan.");
+        if (p[0].id_penugasan || p[0].status_pengiriman !== "Menunggu Penjadwalan") {
+            throw new Galat(`${id} sudah dijadwalkan sehingga tidak bisa dibatalkan dari sini. Hubungi kantor cabang asal.`);
+        }
+        await conn.execute("UPDATE PENGIRIMAN SET status_pengiriman = 'Dibatalkan' WHERE id_pengiriman = ?", [id]);
+        await antre(conn, "PENGIRIMAN", { id_pengiriman: id });
+        return `Pesanan ${id} dibatalkan.`;
+    }, () => catat(sesi, "UPDATE", { id_pengiriman: id, status: "Dibatalkan" })));
+}
+
 // ON DELETE CASCADE menghapus barang, faktur, pembayaran, dan asuransinya; antrean meniru aturan yang sama di MongoDB
 export async function hapusPengiriman(form: FormData) {
     const sesi = await wajib("perusahaan");

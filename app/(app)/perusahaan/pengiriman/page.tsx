@@ -7,6 +7,7 @@ import Kepala from "@/components/Kepala";
 import { STATUS } from "@/lib/opsi";
 import FormPengiriman from "@/components/FormPengiriman";
 import Pesan from "@/components/Pesan";
+import TombolYakin from "@/components/TombolYakin";
 import { hapusPengiriman, jadwalkanPengiriman, ubahStatus } from "@/server/actions/pengiriman";
 import { SQL_PASANGAN } from "@/server/services/penugasan";
 import { angka, sekarangWib, tanggal } from "@/lib/format";
@@ -163,7 +164,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/peng
                                         <td className="px-3 py-2">
                                             <form action={hapusPengiriman}>
                                                 <input type="hidden" name="id" value={s(r.id_pengiriman)} />
-                                                <button className="min-h-11 rounded-lg px-2 text-bad hover:underline" aria-label={`Hapus ${s(r.id_pengiriman)}`}>Hapus</button>
+                                                <TombolYakin label="Hapus" tanya={`Hapus ${s(r.id_pengiriman)} beserta barang dan fakturnya?`} ya="Ya, hapus" />
                                             </form>
                                         </td>
                                     </tr>

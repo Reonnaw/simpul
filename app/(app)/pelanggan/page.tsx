@@ -12,6 +12,8 @@ import Memuat from "@/components/Memuat";
 import Pesan from "@/components/Pesan";
 import RuteWaktu, { type Titik } from "@/components/RuteWaktu";
 import Status, { statusKiriman } from "@/components/Status";
+import TombolYakin from "@/components/TombolYakin";
+import { batalkanPesanan } from "@/server/actions/pengiriman";
 
 export const metadata: Metadata = { title: "Pengiriman saya" };
 
@@ -64,6 +66,7 @@ function KartuKiriman({ k, transit }: { k: Baris; transit: Baris[] }) {
     const id = teks(k.id_pengiriman);
     const batal = k.status_pengiriman === "Dibatalkan";
     const jalan = JALAN.includes(teks(k.status_pengiriman)) || k.status_pengiriman === "Terkirim";
+    const singgah = transit.filter((t) => kota(t.nama_cabang) !== kota(k.tujuan)).length; // transit terakhir biasanya cabang tujuan
     const titik: Titik[] = [
         { nama: kota(k.asal), rencana: k.waktu_berangkat, selesai: jalan, peran: "asal" },
         ...transit.map((t): Titik => ({ nama: kota(t.nama_cabang), rencana: t.waktu_estimasi_tiba, aktual: t.waktu_aktual_tiba, selesai: Boolean(t.waktu_aktual_tiba), peran: "transit" })),
@@ -83,10 +86,17 @@ function KartuKiriman({ k, transit }: { k: Baris; transit: Baris[] }) {
                 </dl>
             </div>
             {batal ? <p className="text-sm text-bad">Pengiriman ini dibatalkan.</p> : <Langkah ke={langkahKe(k)} />}
+            {k.status_pengiriman === "Menunggu Penjadwalan" && !k.id_penugasan && (
+                <form action={batalkanPesanan} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                    <input type="hidden" name="id" value={id} />
+                    <p className="text-sm text-muted">Belum dijadwalkan ke truk, jadi masih bisa dibatalkan.</p>
+                    <TombolYakin label="Batalkan pesanan" tanya="Batalkan pesanan ini?" ya="Ya, batalkan" />
+                </form>
+            )}
             {!batal && (
                 <details className="group rounded-md border border-line">
                     <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-3 text-sm font-medium hover:bg-raised">
-                        Lacak rute{transit.length > 0 ? ` · ${transit.length} titik transit` : ""}
+                        Lacak rute{singgah > 0 ? ` · ${singgah} titik transit` : ""}
                         <Ikon nama="bawah" className="size-4 text-muted transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="border-t border-line p-4"><RuteWaktu titik={titik} /></div>
