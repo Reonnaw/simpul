@@ -13,7 +13,7 @@ Two audiences, served equally:
 - Staf operasional perusahaan ekspedisi: mencatat dan memantau pengiriman, armada, cabang, faktur, dan asuransi dalam kerja harian.
 - Dosen dan penguji mata kuliah Basis Data: menilai aplikasi saat presentasi (luring 11 Desember 2026, daring 18 Desember 2026), membuka halaman dan memeriksa bahwa data benar-benar berasal dari MySQL dan MongoDB.
 
-Sejak versi 2 aplikasi memakai login (email + password) dengan tiga peran, masing-masing dengan menu sendiri:
+Aplikasi memakai login (email + password) dengan tiga peran, masing-masing dengan menu sendiri:
 
 - Perusahaan (admin): peta cabang, pengiriman, armada, hierarki cabang, laporan, dan persetujuan cuti pengemudi.
 - Pengemudi: tugas dan muatan truknya, rute dengan pencatatan tiba di titik transit, pembaruan status kiriman di truknya, lisensi, dan pengajuan cuti. Dipakai di ponsel saat bertugas.
@@ -48,7 +48,7 @@ Aplikasi ini memakai dua basis data sesuai kekuatannya (polyglot persistence): M
 
 ## Evidence on Hand
 
-- Data nyata di database simlog_db (MySQL dan MongoDB); laporan proyek di `Downloads\final projek basdat v2.docx`.
+- Data nyata di database simlog_db (MySQL dan MongoDB); laporan proyek di `Downloads\Laporan Akhir Proyek Basis Data - Simpul.docx` (panduan: `Downloads\Panduan Simpul - menyelesaikan proyek.pdf`).
 - Tidak ada testimoni, klien nyata, atau angka bisnis di luar data contoh; jangan dibuat-buat.
 
 ## Product Principles

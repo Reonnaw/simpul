@@ -1,4 +1,4 @@
-// BAGIAN 3 MongoDB: validasi $jsonSchema dan index untuk aplikasi v2.
+// BAGIAN 3 MongoDB: validasi $jsonSchema dan index untuk aplikasi.
 // Jalankan di mongosh SETELAH `npm run db:sinkron`, dengan user yang punya role dbAdmin pada simlog_db
 // (role "Read and write to any database" tidak boleh menjalankan collMod).
 db = db.getSiblingDB("simlog_db") // sama dengan "use simlog_db"
