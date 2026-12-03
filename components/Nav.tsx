@@ -14,6 +14,7 @@ const MENU: Record<Peran, Grup[]> = {
         { judul: "Operasional", menu: [["/perusahaan", "Peta cabang", "peta"], ["/perusahaan/pengiriman", "Pengiriman", "paket"],
             ["/perusahaan/armada", "Armada", "truk"], ["/perusahaan/hierarki", "Hierarki cabang", "hierarki"]] },
         { judul: "Pengemudi", menu: [["/perusahaan/cuti", "Pengajuan cuti", "kalender"]] },
+        { judul: "Keuangan", menu: [["/perusahaan/faktur", "Faktur & pembayaran", "faktur"]] },
         { judul: "Laporan", menu: [["/perusahaan/analitik", "Laporan & analitik", "grafik"]] },
     ],
     pengemudi: [
