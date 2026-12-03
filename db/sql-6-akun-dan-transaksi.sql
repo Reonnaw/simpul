@@ -3,8 +3,8 @@
 USE simlog_db;
 
 -- Tiga peran: perusahaan (admin), pelanggan (terhubung ke PELANGGAN), pengemudi (terhubung ke PENGEMUDI).
--- CHECK chk_akun_peran memakai id_pelanggan dan id_pengemudi, jadi kedua FK-nya harus RESTRICT:
--- MySQL menolak CHECK pada kolom FK yang memakai aksi CASCADE atau SET NULL.
+-- CHECK chk_akun_peran memakai id_pelanggan dan id_pengemudi, jadi kedua FK-nya tanpa klausa ON DELETE/UPDATE
+-- (bawaannya sudah menolak hapus/ubah induk); TiDB menolak CHECK pada kolom FK yang menulis aksi apa pun, termasuk RESTRICT.
 CREATE TABLE AKUN_PENGGUNA (
     id_akun        INT AUTO_INCREMENT PRIMARY KEY,
     email          VARCHAR(100) NOT NULL UNIQUE,
@@ -16,9 +16,9 @@ CREATE TABLE AKUN_PENGGUNA (
     dibuat_pada    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     login_terakhir DATETIME,
     CONSTRAINT fk_akun_pelanggan FOREIGN KEY (id_pelanggan)
-        REFERENCES PELANGGAN(id_pelanggan) ON DELETE RESTRICT ON UPDATE RESTRICT,
+        REFERENCES PELANGGAN(id_pelanggan),
     CONSTRAINT fk_akun_pengemudi FOREIGN KEY (id_pengemudi)
-        REFERENCES PENGEMUDI(id_pengemudi) ON DELETE RESTRICT ON UPDATE RESTRICT,
+        REFERENCES PENGEMUDI(id_pengemudi),
     CONSTRAINT uq_akun_pengemudi UNIQUE (id_pengemudi),
     CONSTRAINT chk_akun_peran CHECK ((peran = 'pelanggan') = (id_pelanggan IS NOT NULL)
                                  AND (peran = 'pengemudi') = (id_pengemudi IS NOT NULL))
