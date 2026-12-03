@@ -5,6 +5,7 @@ import { wajib } from "@/lib/auth/sesi";
 import { hariIniWib, sekarangWib } from "@/lib/format";
 import { JENIS_CUTI, STATUS_PENGEMUDI } from "@/lib/opsi";
 import { antre } from "@/server/services/sinkron";
+import { perbaruiPenugasan } from "@/server/services/penugasan";
 import { Galat, kembali, simpan } from "@/server/services/tulis";
 
 // Semua aksi pengemudi hanya menyentuh data milik penugasannya sendiri (id_pengemudi dari sesi, bukan dari form).
@@ -25,11 +26,12 @@ export async function ubahStatusKiriman(form: FormData) {
     kembali("/pengemudi", await simpan("ubahStatusKiriman", async (conn) => {
         if (!/^KRM\d{3}$/.test(id) || !STATUS_PENGEMUDI.includes(status)) throw new Galat("Pilihan status tidak valid.");
         const [milik] = await conn.query<RowDataPacket[]>(
-            `SELECT p.id_pengiriman FROM PENGIRIMAN p JOIN PENUGASAN_ARMADA pa ON pa.id_penugasan = p.id_penugasan
-             WHERE p.id_pengiriman = ? AND pa.id_pengemudi = ? AND ${TUGAS_AKTIF}`, [id, saya]);
+            `SELECT p.id_penugasan FROM PENGIRIMAN p JOIN PENUGASAN_ARMADA pa ON pa.id_penugasan = p.id_penugasan
+             WHERE p.id_pengiriman = ? AND pa.id_pengemudi = ? AND ${TUGAS_AKTIF} FOR UPDATE`, [id, saya]);
         if (milik.length === 0) throw new Galat("Kiriman ini tidak ada di tugas aktifmu.");
         await conn.execute("UPDATE PENGIRIMAN SET status_pengiriman = ? WHERE id_pengiriman = ?", [status, id]);
         await antre(conn, "PENGIRIMAN", { id_pengiriman: id });
+        await perbaruiPenugasan(conn, milik[0].id_penugasan);
         return `Status ${id} sekarang ${status}.`;
     }));
 }

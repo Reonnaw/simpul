@@ -13,7 +13,7 @@ import Memuat from "@/components/Memuat";
 import Pesan from "@/components/Pesan";
 import Plat from "@/components/Plat";
 import RuteWaktu, { type Titik } from "@/components/RuteWaktu";
-import Status from "@/components/Status";
+import Status, { statusKiriman } from "@/components/Status";
 
 export const metadata: Metadata = { title: "Tugas saya" };
 
@@ -65,7 +65,7 @@ function Muatan({ m, aktif }: { m: Baris; aktif: boolean }) {
     return (
         <li className="space-y-2.5 py-3 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2"><Kode k={id} /><Status s={kini} /></p>
+                <p className="flex items-center gap-2"><Kode k={id} /><Status s={statusKiriman(kini, m.id_penugasan)} /></p>
                 <p className="text-sm font-medium tabular-nums">{angka(m.berat, 1)} kg</p>
             </div>
             <div className="text-sm">
@@ -115,7 +115,7 @@ function KartuTugas({ tugas, transit, muatan }: { tugas: Baris; transit: Baris[]
             <div className="grid divide-y divide-line lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:divide-x lg:divide-y-0">
                 <div className="space-y-4 p-4 sm:p-5">
                     <h3 className="text-sm font-semibold">Rute</h3>
-                    <RuteWaktu titik={titik} aksi={aktif ? (t) => t.peran === "transit" && t.id && (
+                    <RuteWaktu titik={titik} aksi={aktif ? (t) => t.id && (
                         <form action={catatTiba} className="pt-1.5">
                             <input type="hidden" name="id" value={t.id} />
                             <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-aksen px-3.5 text-sm font-medium text-white hover:bg-aksen-tua">

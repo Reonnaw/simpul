@@ -19,6 +19,10 @@ const NADA: Record<string, [string, string]> = {
     Terverifikasi: ["bg-ok/10 text-ok", "bg-ok"],
 };
 
+// Kiriman yang sudah punya truk tetapi belum berangkat ditampilkan sebagai Dijadwalkan.
+export const statusKiriman = (status: unknown, penugasan: unknown) =>
+    status === "Menunggu Penjadwalan" && penugasan ? "Dijadwalkan" : String(status ?? "");
+
 export const adalahStatus = (v: unknown): v is string => typeof v === "string" && v in NADA;
 
 export default function Status({ s }: { s: string }) {

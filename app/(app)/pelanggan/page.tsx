@@ -11,7 +11,7 @@ import Kepala from "@/components/Kepala";
 import Memuat from "@/components/Memuat";
 import Pesan from "@/components/Pesan";
 import RuteWaktu, { type Titik } from "@/components/RuteWaktu";
-import Status from "@/components/Status";
+import Status, { statusKiriman } from "@/components/Status";
 
 export const metadata: Metadata = { title: "Pengiriman saya" };
 
@@ -73,7 +73,7 @@ function KartuKiriman({ k, transit }: { k: Baris; transit: Baris[] }) {
         <li className="space-y-4 rounded-kotak border border-line bg-surface p-4 shadow-kotak sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5">
-                    <p className="flex items-center gap-2"><Kode k={id} /><Status s={teks(k.status_pengiriman)} /></p>
+                    <p className="flex items-center gap-2"><Kode k={id} /><Status s={statusKiriman(k.status_pengiriman, k.id_penugasan)} /></p>
                     <h2 className="text-lg font-semibold">{kota(k.asal)} → {kota(k.tujuan)}</h2>
                     <p className="text-sm text-muted">{teks(k.barang) || "Barang belum dirinci"} · {angka(k.berat, 1)} kg · {teks(k.jenis_layanan)}</p>
                 </div>

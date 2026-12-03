@@ -5,7 +5,15 @@ export type Titik = { id?: string; nama: string; rencana?: unknown; aktual?: unk
 
 // Garis waktu rute vertikal: titik selesai hijau, titik berikutnya biru, sisanya kosong.
 // `aksi` dirender di bawah titik berikutnya (mis. tombol catat tiba).
-export default function RuteWaktu({ titik, aksi }: { titik: Titik[]; aksi?: (t: Titik) => React.ReactNode }) {
+// Transit terakhir biasanya cabang tujuan itu sendiri; keduanya digabung supaya kota tujuan tidak tampil dua kali.
+function gabungTujuan(titik: Titik[]): Titik[] {
+    const [akhir, sebelum] = [titik.at(-1), titik.at(-2)];
+    if (!akhir || !sebelum || akhir.peran !== "tujuan" || sebelum.peran !== "transit" || akhir.nama !== sebelum.nama) return titik;
+    return [...titik.slice(0, -2), { ...sebelum, peran: "tujuan", selesai: sebelum.selesai || akhir.selesai }];
+}
+
+export default function RuteWaktu({ titik: mentah, aksi }: { titik: Titik[]; aksi?: (t: Titik) => React.ReactNode }) {
+    const titik = gabungTujuan(mentah);
     const berikut = titik.findIndex((t) => !t.selesai);
     return (
         <ol className="space-y-0">
