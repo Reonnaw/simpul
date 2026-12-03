@@ -29,6 +29,7 @@ const JALUR = {
     centang: "m5 12 5 5 9-10",
     jam: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
     gembok: "M6 11h12v10H6zM8 11V8a4 4 0 1 1 8 0v3",
+    pengguna: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0",
 } as const;
 
 export type NamaIkon = keyof typeof JALUR;

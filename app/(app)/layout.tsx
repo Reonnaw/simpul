@@ -7,7 +7,7 @@ import { bacaSesi } from "@/lib/auth/sesi";
 // Kerangka semua halaman setelah masuk: menu sesuai peran di kiri, isi di kanan.
 async function Kerangka({ children }: { children: React.ReactNode }) {
     const sesi = await bacaSesi();
-    if (!sesi) redirect("/masuk");
+    if (!sesi) redirect("/keluar");
     return (
         <div className="min-h-screen lg:flex">
             <a href="#isi" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-aksen focus:px-3 focus:py-2 focus:text-white">

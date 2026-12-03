@@ -15,7 +15,7 @@ const TUGAS_AKTIF = "pa.status_penugasan IN ('Dijadwalkan','Berjalan')";
 
 async function pengemudiSaya() {
     const sesi = await wajib("pengemudi");
-    if (!sesi.pengemudi) redirect("/masuk");
+    if (!sesi.pengemudi) redirect("/keluar");
     return sesi.pengemudi;
 }
 

@@ -11,7 +11,7 @@ import { Galat, ambil, angka, catat, kembali, kode, nomorBaru, pilih, simpan, ta
 // dipakai admin (memilih pelanggan) dan pelanggan (selalu atas namanya sendiri)
 export async function tambahPengiriman(form: FormData) {
     const sesi = await bacaSesi();
-    if (!sesi || sesi.peran === "pengemudi") redirect("/masuk");
+    if (!sesi || sesi.peran === "pengemudi") redirect("/keluar");
     const ke = sesi.peran === "pelanggan" ? "/pelanggan" : "/perusahaan/pengiriman";
     const kode_baru: string[] = [];
     kembali(ke, await simpan("tambahPengiriman", async (conn) => {

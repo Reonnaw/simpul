@@ -1,9 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
-import type { RowDataPacket } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "@/lib/db/mysql";
-import { cocokPassword } from "@/lib/auth/password";
-import { hapusSesi, simpanSesi } from "@/lib/auth/sesi";
+import { cocokPassword, hashPassword } from "@/lib/auth/password";
+import { bacaSesi, hapusSesi, simpanSesi, wajib } from "@/lib/auth/sesi";
+import { Galat, catat, kembali, simpan } from "@/server/services/tulis";
 import { BERANDA, type Peran } from "@/lib/auth/token";
 
 export type HasilMasuk = { galat: string | null; email: string };
@@ -44,4 +45,97 @@ export async function masuk(_: HasilMasuk, form: FormData): Promise<HasilMasuk> 
 export async function keluar() {
     await hapusSesi();
     redirect("/masuk");
+}
+
+// --- kelola akun oleh admin perusahaan; AKUN_PENGGUNA tidak disalin ke MongoDB, jadi tanpa antrean sinkron ---
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function passwordBaru(form: FormData, k = "password") {
+    const v = String(form.get(k) ?? "");
+    if (v.length < 8) throw new Galat("Password minimal 8 karakter.");
+    if (new TextEncoder().encode(v).length > 72) throw new Galat("Password terlalu panjang (maksimal 72 karakter).");
+    return v;
+}
+
+const idAkun = (form: FormData) => {
+    const id = Number(form.get("id"));
+    if (!Number.isInteger(id) || id <= 0) throw new Galat("Akun tidak valid.");
+    return id;
+};
+
+// pemilik: "admin", PLG001 (pelanggan), atau PGM001 (pengemudi)
+export async function buatAkun(form: FormData) {
+    const sesi = await wajib("perusahaan");
+    let email = "";
+    kembali("/perusahaan/akun", await simpan("buatAkun", async (conn) => {
+        const pemilik = String(form.get("pemilik") ?? "");
+        email = String(form.get("email") ?? "").trim().toLowerCase();
+        if (!EMAIL.test(email) || email.length > 100) throw new Galat("Tulis alamat email yang benar.");
+        const hash = await hashPassword(passwordBaru(form));
+
+        let peran: Peran = "perusahaan", pelanggan: string | null = null, pengemudi: string | null = null;
+        if (/^PLG\d{3}$/.test(pemilik)) {
+            const [p] = await conn.query<RowDataPacket[]>(
+                `SELECT 1 FROM PELANGGAN WHERE id_pelanggan = ? AND status_aktif = TRUE
+                 AND NOT EXISTS (SELECT 1 FROM AKUN_PENGGUNA a WHERE a.id_pelanggan = ?) FOR UPDATE`, [pemilik, pemilik]);
+            if (p.length === 0) throw new Galat("Pelanggan itu tidak aktif atau sudah punya akun.");
+            peran = "pelanggan"; pelanggan = pemilik;
+        } else if (/^PGM\d{3}$/.test(pemilik)) {
+            const [p] = await conn.query<RowDataPacket[]>(
+                `SELECT 1 FROM PENGEMUDI WHERE id_pengemudi = ? AND status_ketersediaan <> 'Nonaktif'
+                 AND NOT EXISTS (SELECT 1 FROM AKUN_PENGGUNA a WHERE a.id_pengemudi = ?) FOR UPDATE`, [pemilik, pemilik]);
+            if (p.length === 0) throw new Galat("Pengemudi itu nonaktif atau sudah punya akun.");
+            peran = "pengemudi"; pengemudi = pemilik;
+        } else if (pemilik !== "admin") {
+            throw new Galat("Pilih pemilik akun.");
+        }
+
+        const [dipakai] = await conn.query<RowDataPacket[]>("SELECT 1 FROM AKUN_PENGGUNA WHERE email = ?", [email]);
+        if (dipakai.length > 0) throw new Galat("Email itu sudah dipakai akun lain.");
+        await conn.execute(
+            "INSERT INTO AKUN_PENGGUNA (email, password_hash, peran, id_pelanggan, id_pengemudi, aktif) VALUES (?, ?, ?, ?, ?, TRUE)",
+            [email, hash, peran, pelanggan, pengemudi]);
+        return `Akun ${email} dibuat. Sampaikan password awalnya langsung kepada pemilik akun.`;
+    }, () => catat(sesi, "INSERT", { akun: email })));
+}
+
+export async function aturUlangPassword(form: FormData) {
+    const sesi = await wajib("perusahaan");
+    let id = 0;
+    kembali("/perusahaan/akun", await simpan("aturUlangPassword", async (conn) => {
+        id = idAkun(form);
+        const hash = await hashPassword(passwordBaru(form));
+        const [hasil] = await conn.execute<ResultSetHeader>("UPDATE AKUN_PENGGUNA SET password_hash = ? WHERE id_akun = ?", [hash, id]);
+        if (hasil.affectedRows === 0) throw new Galat("Akun tidak ditemukan.");
+        return "Password diatur ulang. Sampaikan password barunya langsung kepada pemilik akun.";
+    }, () => catat(sesi, "UPDATE", { id_akun: id, ubah: "password" })));
+}
+
+export async function ubahAktifAkun(form: FormData) {
+    const sesi = await wajib("perusahaan");
+    let id = 0;
+    const aktif = form.get("aktif") === "1";
+    kembali("/perusahaan/akun", await simpan("ubahAktifAkun", async (conn) => {
+        id = idAkun(form);
+        if (id === sesi.id && !aktif) throw new Galat("Akunmu sendiri tidak bisa dinonaktifkan.");
+        const [hasil] = await conn.execute<ResultSetHeader>("UPDATE AKUN_PENGGUNA SET aktif = ? WHERE id_akun = ?", [aktif, id]);
+        if (hasil.affectedRows === 0) throw new Galat("Akun tidak ditemukan.");
+        return aktif ? "Akun diaktifkan kembali." : "Akun dinonaktifkan. Pemiliknya langsung keluar dan tidak bisa masuk lagi.";
+    }, () => catat(sesi, "UPDATE", { id_akun: id, aktif })));
+}
+
+// dipakai ketiga peran untuk akunnya sendiri
+export async function gantiPassword(form: FormData) {
+    const sesi = await bacaSesi();
+    if (!sesi) redirect("/keluar");
+    kembali(`/${sesi.peran}/password`, await simpan("gantiPassword", async (conn) => {
+        const lama = String(form.get("lama") ?? "");
+        const baru = passwordBaru(form, "baru");
+        if (baru !== String(form.get("ulangi") ?? "")) throw new Galat("Ulangi password baru dengan sama persis.");
+        if (baru === lama) throw new Galat("Password baru harus berbeda dari yang lama.");
+        const [akun] = await conn.query<RowDataPacket[]>("SELECT password_hash FROM AKUN_PENGGUNA WHERE id_akun = ? FOR UPDATE", [sesi.id]);
+        if (akun.length === 0 || !(await cocokPassword(lama, akun[0].password_hash))) throw new Galat("Password lama salah.");
+        await conn.execute("UPDATE AKUN_PENGGUNA SET password_hash = ? WHERE id_akun = ?", [await hashPassword(baru), sesi.id]);
+        return "Password berhasil diganti. Pakai password baru saat masuk berikutnya.";
+    }));
 }

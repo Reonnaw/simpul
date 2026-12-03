@@ -17,6 +17,8 @@ const NADA: Record<string, [string, string]> = {
     Ditolak: ["bg-bad/10 text-bad", "bg-bad"],
     Menunggu: ["bg-warn/10 text-warn", "bg-warn"],
     Terverifikasi: ["bg-ok/10 text-ok", "bg-ok"],
+    Aktif: ["bg-ok/10 text-ok", "bg-ok"],
+    Nonaktif: ["bg-raised text-muted", "bg-muted"],
 };
 
 // Kiriman yang sudah punya truk tetapi belum berangkat ditampilkan sebagai Dijadwalkan.

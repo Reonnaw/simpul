@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Peran } from "@/lib/auth/token";
+import { LABEL_PERAN } from "@/lib/opsi";
 import { keluar } from "@/server/actions/akun";
 import Ikon, { type NamaIkon } from "./Ikon";
 import Logo from "./Logo";
@@ -16,17 +17,19 @@ const MENU: Record<Peran, Grup[]> = {
         { judul: "Pengemudi", menu: [["/perusahaan/cuti", "Pengajuan cuti", "kalender"]] },
         { judul: "Keuangan", menu: [["/perusahaan/faktur", "Faktur & pembayaran", "faktur"]] },
         { judul: "Laporan", menu: [["/perusahaan/analitik", "Laporan & analitik", "grafik"]] },
+        { judul: "Akun", menu: [["/perusahaan/akun", "Akun pengguna", "pengguna"], ["/perusahaan/password", "Ganti password", "gembok"]] },
     ],
     pengemudi: [
         { judul: "Pekerjaan", menu: [["/pengemudi", "Tugas saya", "truk"], ["/pengemudi/lisensi", "Lisensi & cuti", "lisensi"]] },
+        { judul: "Akun", menu: [["/pengemudi/password", "Ganti password", "gembok"]] },
     ],
     pelanggan: [
         { judul: "Pengiriman", menu: [["/pelanggan", "Pengiriman saya", "paket"], ["/pelanggan/pesan", "Pesan pengiriman", "tambah"]] },
         { judul: "Tagihan", menu: [["/pelanggan/faktur", "Faktur", "faktur"]] },
+        { judul: "Akun", menu: [["/pelanggan/password", "Ganti password", "gembok"]] },
     ],
 };
 
-export const LABEL_PERAN: Record<Peran, string> = { perusahaan: "Admin perusahaan", pengemudi: "Pengemudi", pelanggan: "Pelanggan" };
 
 function Menu({ peran, path, onPilih }: { peran: Peran; path: string; onPilih?: () => void }) {
     return (
