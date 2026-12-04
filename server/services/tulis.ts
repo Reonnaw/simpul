@@ -16,6 +16,12 @@ export function ambil(f: FormData, k: string, max = 150) {
     if (!v || v.length > max) throw new Galat(TIDAK_VALID);
     return v;
 }
+// isian yang boleh kosong: kosong menjadi NULL, terlalu panjang tetap ditolak
+export function opsional(f: FormData, k: string, max: number) {
+    const v = String(f.get(k) ?? "").trim();
+    if (v.length > max) throw new Galat(TIDAK_VALID);
+    return v || null;
+}
 export function pilih(f: FormData, k: string, opsi: string[]) {
     const v = ambil(f, k);
     if (!opsi.includes(v)) throw new Galat(TIDAK_VALID);

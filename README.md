@@ -7,7 +7,7 @@ Login memakai email dan password, dengan tiga peran:
 
 | Peran | Halaman |
 | --- | --- |
-| Admin perusahaan | Peta cabang, pengiriman dan penjadwalan, armada, hierarki cabang, pengajuan cuti, faktur & pembayaran, laporan, akun pengguna |
+| Admin perusahaan | Peta cabang, pengiriman dan penjadwalan, armada, hierarki cabang, pengajuan cuti, faktur & pembayaran, laporan, pelanggan dan akun pengguna |
 | Pengemudi | Tugas saya (rute, catat tiba di transit, status kiriman), lisensi & cuti |
 | Pelanggan | Pengiriman saya (lacak, batalkan yang belum dijadwalkan), pesan pengiriman, faktur |
 

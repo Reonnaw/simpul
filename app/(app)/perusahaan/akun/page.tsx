@@ -11,7 +11,7 @@ import Pesan from "@/components/Pesan";
 import Status from "@/components/Status";
 import type { Peran } from "@/lib/auth/token";
 import { LABEL_PERAN } from "@/lib/opsi";
-import { aturUlangPassword, buatAkun, ubahAktifAkun } from "@/server/actions/akun";
+import { aturUlangPassword, buatAkun, tambahPelanggan, ubahAktifAkun } from "@/server/actions/akun";
 
 export const metadata: Metadata = { title: "Akun pengguna" };
 
@@ -42,8 +42,43 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/akun
     return (
         <>
             <Pesan msg={msg} />
+            <KartuData title="Tambah pelanggan"
+                note="Daftarkan perusahaan mitra yang baru berkontrak. Setelah tersimpan, pelanggan itu muncul di pilihan Buat akun.">
+                <form action={tambahPelanggan} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">Nama perusahaan</span>
+                        <input name="nama_perusahaan" maxLength={100} required className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">Penanggung jawab</span>
+                        <input name="penanggung_jawab" maxLength={100} required className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">Tipe industri <span className="text-xs">(opsional)</span></span>
+                        <input name="tipe_industri" maxLength={50} className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">Email kantor <span className="text-xs">(opsional)</span></span>
+                        <input type="email" name="email" maxLength={100} autoComplete="off" className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">No. telepon <span className="text-xs">(opsional)</span></span>
+                        <input type="tel" name="no_telepon" maxLength={20} className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm">
+                        <span className="text-muted">NPWP <span className="text-xs">(opsional)</span></span>
+                        <input name="npwp" maxLength={25} className={isian} />
+                    </label>
+                    <label className="space-y-1 text-sm sm:col-span-2">
+                        <span className="text-muted">Alamat <span className="text-xs">(opsional)</span></span>
+                        <input name="alamat_lengkap" maxLength={255} className={isian} />
+                    </label>
+                    <button className={`${tombol} sm:self-end`}>Simpan pelanggan</button>
+                </form>
+            </KartuData>
+
             <KartuData title="Buat akun"
-                note="Pelanggan dan pengemudi tidak bisa mendaftar sendiri. Buatkan akunnya di sini, lalu sampaikan email dan password awalnya secara langsung.">
+                note="Pelanggan dan pengemudi tidak bisa mendaftar sendiri. Buatkan akunnya di sini, lalu sampaikan email dan password awalnya secara langsung. Pelanggan baru ditambahkan dulu lewat formulir di atas.">
                 <form action={buatAkun} className="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end">
                     <label className="space-y-1 text-sm">
                         <span className="text-muted">Pemilik akun</span>
@@ -127,7 +162,7 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/perusahaan/akun
 export default function AkunPengguna(props: PageProps<"/perusahaan/akun">) {
     return (
         <>
-            <Kepala judul="Akun pengguna">Buat akun untuk pelanggan dan pengemudi, atur ulang password yang lupa, dan nonaktifkan akun yang tidak dipakai lagi.</Kepala>
+            <Kepala judul="Akun pengguna">Tambah pelanggan baru, buat akun untuk pelanggan dan pengemudi, atur ulang password yang lupa, dan nonaktifkan akun yang tidak dipakai lagi.</Kepala>
             <Suspense fallback={<Memuat apa="akun" />}><Isi searchParams={props.searchParams} /></Suspense>
         </>
     );

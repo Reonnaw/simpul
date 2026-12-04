@@ -4,7 +4,8 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "@/lib/db/mysql";
 import { cocokPassword, hashPassword } from "@/lib/auth/password";
 import { bacaSesi, hapusSesi, simpanSesi, wajib } from "@/lib/auth/sesi";
-import { Galat, catat, kembali, simpan } from "@/server/services/tulis";
+import { antre } from "@/server/services/sinkron";
+import { Galat, ambil, catat, kembali, nomorBaru, opsional, simpan } from "@/server/services/tulis";
 import { BERANDA, type Peran } from "@/lib/auth/token";
 
 export type HasilMasuk = { galat: string | null; email: string };
@@ -62,6 +63,32 @@ const idAkun = (form: FormData) => {
     if (!Number.isInteger(id) || id <= 0) throw new Galat("Akun tidak valid.");
     return id;
 };
+
+// data perusahaan pelanggan baru; akun masuknya dibuat terpisah lewat buatAkun
+export async function tambahPelanggan(form: FormData) {
+    const sesi = await wajib("perusahaan");
+    let id = "";
+    kembali("/perusahaan/akun", await simpan("tambahPelanggan", async (conn) => {
+        const nama = ambil(form, "nama_perusahaan", 100);
+        const penanggungJawab = ambil(form, "penanggung_jawab", 100);
+        const email = opsional(form, "email", 100)?.toLowerCase() ?? null;
+        if (email && !EMAIL.test(email)) throw new Galat("Tulis alamat email yang benar.");
+        const npwp = opsional(form, "npwp", 25);
+
+        // NULL tidak pernah sama dengan NULL, jadi isian kosong tidak dianggap kembar
+        const [kembar] = await conn.query<RowDataPacket[]>(
+            "SELECT email FROM PELANGGAN WHERE email = ? OR npwp = ? LIMIT 1", [email, npwp]);
+        if (kembar.length > 0) throw new Galat(email && kembar[0].email === email ? "Email itu sudah dipakai pelanggan lain." : "NPWP itu sudah terdaftar.");
+
+        id = await nomorBaru(conn, "PLG");
+        await conn.execute(
+            `INSERT INTO PELANGGAN (id_pelanggan, nama_perusahaan, penanggung_jawab, email, npwp, no_telepon, alamat_lengkap, tipe_industri)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [id, nama, penanggungJawab, email, npwp, opsional(form, "no_telepon", 20), opsional(form, "alamat_lengkap", 255), opsional(form, "tipe_industri", 50)]);
+        await antre(conn, "PELANGGAN", { id_pelanggan: id });
+        return `Pelanggan ${id} (${nama}) tersimpan. Buatkan akunnya di formulir Buat akun.`;
+    }, () => catat(sesi, "INSERT", { id_pelanggan: id })));
+}
 
 // pemilik: "admin", PLG001 (pelanggan), atau PGM001 (pengemudi)
 export async function buatAkun(form: FormData) {
