@@ -28,12 +28,12 @@ try {
   const [irisan] = await sql.query("SELECT id_cabang_asal AS c FROM PENGIRIMAN INTERSECT SELECT id_cabang_tujuan FROM PENGIRIMAN ORDER BY c");
   assert.deepEqual(irisan.map((r) => r.c), ["CBG001", "CBG003"]);
 
-  // total tagihan: MySQL 3 faktur (FKT004 dihapus di Tugas DML), MongoDB 4 faktur
+  // total tagihan: MongoDB dibangun ulang dari MySQL (db:sinkron), jadi keduanya 3 faktur
   const [[{ total }]] = await sql.query("SELECT SUM(total_biaya_dasar + biaya_tambahan + pajak) AS total FROM FAKTUR");
   assert.equal(Number(total), 46897500);
   const [m] = await db.collection("FAKTUR").aggregate([
     { $group: { _id: null, t: { $sum: { $add: ["$total_biaya_dasar", "$biaya_tambahan", "$pajak"] } } } }]).toArray();
-  assert.equal(m.t, 54667500);
+  assert.equal(m.t, 46897500);
 
   console.log("Semua cek lulus ✔");
 } finally {
