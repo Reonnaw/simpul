@@ -78,7 +78,7 @@ function FormJadwal({ k, pasangan, cabang }: { k: Baris; pasangan: Baris[]; caba
             </label>
             <label className="space-y-1 text-sm">
                 <span className="text-muted">Uang jalan (Rp, opsional)</span>
-                <input type="number" name="uang_jalan" min="1" step="1000" className={isian} />
+                <input type="number" name="uang_jalan" min="1000" step="1000" className={isian} />
             </label>
             <div className="flex justify-end sm:col-span-2">
                 <button className="min-h-10 rounded-md bg-aksen px-4 text-sm font-medium text-white hover:bg-aksen-tua">Jadwalkan</button>
