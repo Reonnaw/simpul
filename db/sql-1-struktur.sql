@@ -125,7 +125,7 @@ CREATE TABLE PENUGASAN_ARMADA (
         REFERENCES PENGEMUDI(id_pengemudi) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- asal & tujuan ON UPDATE RESTRICT: kolomnya dipakai CHECK chk_cabang_berbeda
+-- asal & tujuan tanpa ON DELETE/ON UPDATE (bawaannya menolak): TiDB tidak mengizinkan aksi referensial pada kolom yang dipakai CHECK chk_cabang_berbeda
 CREATE TABLE PENGIRIMAN (
     id_pengiriman         CHAR(6) PRIMARY KEY,
     id_pelanggan          CHAR(6) NOT NULL,
@@ -143,9 +143,9 @@ CREATE TABLE PENGIRIMAN (
     CONSTRAINT fk_pengiriman_pelanggan FOREIGN KEY (id_pelanggan)
         REFERENCES PELANGGAN(id_pelanggan) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_pengiriman_asal FOREIGN KEY (id_cabang_asal)
-        REFERENCES KANTOR_CABANG(id_cabang) ON DELETE RESTRICT ON UPDATE RESTRICT,
+        REFERENCES KANTOR_CABANG(id_cabang),
     CONSTRAINT fk_pengiriman_tujuan FOREIGN KEY (id_cabang_tujuan)
-        REFERENCES KANTOR_CABANG(id_cabang) ON DELETE RESTRICT ON UPDATE RESTRICT,
+        REFERENCES KANTOR_CABANG(id_cabang),
     CONSTRAINT fk_pengiriman_penugasan FOREIGN KEY (id_penugasan)
         REFERENCES PENUGASAN_ARMADA(id_penugasan) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT chk_cabang_berbeda CHECK (id_cabang_asal <> id_cabang_tujuan)
